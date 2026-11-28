@@ -1,0 +1,18 @@
+Six KY counties used a different vote counting equipment so the output was formatted differently.
+Aha—look at why only those exact 6 counties (BREATHITT, CLAY, FLOYD, JOHNSON, LESLIE, ROCKCASTLE) matched: those 6 counties use ES&S voting equipment (which formats headers as "Breathitt County, Kentucky"), whereas the other 114 counties use Harp Enterprises equipment (which formats headers differently—for example, "ADAIR COUNTY" or "County: Adair"—and therefore got skipped at if not c_match: continue before printing!).
+
+
+Laurel County uses a scan of a printed document instead of a PDF. (I entered it manually)
+Alphabetically right between LARUE (ID 64) and LAWRENCE (ID 66) sits LAUREL at ID 65!
+
+Why ID 65 Returned First line: []
+
+Notice the file size of ID 65 (516,721 bytes—more than double Larue and Lawrence's text-based PDFs). That means Laurel County uploaded a scanned image PDF rather than a digitally generated text PDF, so pypdf extracted an empty string ([]) with zero embedded text!
+
+each county has an ID
+https://vrsws.sos.ky.gov/liveresults/CumulativePdf/{id}
+
+Elliott county doesn't include the total in their PDF, I had to get it from this spreadsheet:
+https://elect.ky.gov/results/2020-2029/2026ElectionReports/General/ELLIOTT/Elliott_2026g_summary.csv
+which I found on this page:
+https://papertrailpolitics.com/races/2026/ky/elliott-county/2026-11-03/
