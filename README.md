@@ -51,6 +51,11 @@ When the Kentucky State Board of Elections publishes the corresponding **2026 Ge
 **County Turnout Rates by Party & Turnout Gap (`REP % − DEM %`)**
 ![Kentucky 2026 Primary Voter Turnout by Registered Party Across All 120 Counties](output_png/ky_2026p_party_turnout_maps.png)
 
+**State Senate Districts (38 Seats): Party Turnout Rates & Turnout Gap (`REP % − DEM %`)**
+![Kentucky State Senate (38 Seats): Democratic 2026 Primary Turnout Rate](output_png/ky_2026p_senate_01_dem_pct.png)
+![Kentucky State Senate (38 Seats): Republican 2026 Primary Turnout Rate](output_png/ky_2026p_senate_02_rep_pct.png)
+![Kentucky State Senate (38 Seats): Party Turnout Rate Gap](output_png/ky_2026p_senate_03_turnout_gap.png)
+
 **Statewide Turnout by Age Cohort (`17–24` to `62 & over`), Party & Sex**
 ![Kentucky 2026 Primary Voter Turnout by Age Cohort, Party Affiliation, and Sex](output_png/ky_2026p_turnout_by_age_sex_party.png)
 
