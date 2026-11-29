@@ -1,0 +1,14 @@
+from pathlib import Path
+from pypdf import PdfReader
+
+pdf_path = Path("/home/linuxlaptop/Documents/Python Experiments/KY Election Data/data/2026P Turnout Age Gender.pdf")
+reader = PdfReader(pdf_path)
+
+print(f"Total pages: {len(reader.pages)}\n")
+
+for p_idx in (0, 1):
+    print(f"=== PAGE {p_idx + 1} ===")
+    txt = reader.pages.__getitem__(p_idx).extract_text() or ""
+    print("\n".join(txt.splitlines()[:35]))
+    print()
+
