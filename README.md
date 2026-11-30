@@ -1,21 +1,22 @@
 # Kentucky Voter Registration & 2026 Election Turnout Analysis (2017–2026)
 
-A county-level, legislative-district, and precinct-level analysis of Kentucky voter registration trends (February 2017 – October 2026) cross-referenced with 2026 Primary and November 3, 2026 General Election turnout across all 120 counties, 6 U.S. Congressional districts, 38 State Senate districts, 100 State House districts, and Woodford County precincts.
+A county-level, legislative-district, and precinct-level analysis of Kentucky voter registration trends (February 2017 – October 2026) cross-referenced with 2026 Primary turnout, November 3, 2026 General Election results, and U.S. Census socioeconomic data across all 120 counties, 6 U.S. Congressional districts, 38 State Senate districts, 100 State House districts, and Woodford County precincts.
 
 ## Directory Structure
 
-* **`data/`**: Raw monthly and election-snapshot registration spreadsheets (`.xls` / `.xlsx`) and official State Board of Elections / Secretary of State turnout and results PDFs (`2026P Turnout Age Gender.pdf`, `woodford_2026g_cumulative.pdf`).
-* **`python scripts/`**: Data cleaning, PDF parsing, statistical analysis, and mapping scripts.
-* **`output_csv/`**: Cleaned master registration datasets, party/age/sex turnout tables, legislative district summaries, county shift tables, and Woodford County precinct/race CSVs.
-* **`output_png/`**: Exported charts, choropleth maps, and summary tables.
-* **`shapefiles/`**: Cached U.S. Census Cartographic Boundary geometries (`EPSG:3089`, NAD83 / Kentucky Single Zone).
+* **`data/`**: Raw monthly and election-snapshot registration spreadsheets (`.xls` / `.xlsx`), official State Board of Elections / Secretary of State turnout and results PDFs (`2026P Turnout Age Gender.pdf`, `woodford_2026g_cumulative.pdf`), and U.S. Census Bureau ACS exports (`ACSDT5Y2023.B19013-*.csv`).
+* **`python scripts/`**: Data cleaning, PDF/Census parsing, statistical analysis, and mapping scripts.
+* **`output_csv/`**: Cleaned master registration datasets, party/age/sex turnout tables, legislative district summaries, Census cross-reference tables, and Woodford County precinct/race CSVs.
+* **`output_png/`**: Exported charts, choropleth maps, scatter plots, and summary tables.
+* **`shapefiles/`**: Cached U.S. Census Cartographic Boundary geometries and Kentucky SBE Voting Tabulation District (`Ky_SBE_VTD_Boundaries_WM`) precinct boundaries projected to **EPSG:3089** (NAD83 / Kentucky Single Zone).
 
 ## Data Sources
 
 * **Voter Registration Statistics (2017–2026):** [Kentucky State Board of Elections Registration Statistics](https://ky.gov) (126 monthly and pre-election county and district reports).
 * **2026 Primary Turnout by Party, Age & Sex:** [Kentucky State Board of Elections Turnout Page](https://ky.gov) (`2026P Turnout Age Gender.pdf`, 137-page report dated `6/30/2026`).
 * **November 3, 2026 General Election Turnout & Results:** [Kentucky Secretary of State Election Night Reporting](https://ky.gov) county cumulative PDFs (`https://ky.gov{id}`, e.g., ID `122` for Woodford County) and the [Kentucky State Board of Elections 2026 Results](https://ky.gov) repository.
-* **Geographic Boundaries:** U.S. Census Bureau `cb_2025_us_all_500k.zip` Cartographic Boundary Shapefiles (Counties, Congressional Districts, State Senate `SLDU`, and State House `SLDL`), projected to **EPSG:3089**.
+* **Socioeconomic Data:** U.S. Census Bureau (`data.census.gov`) **2023 ACS 5-Year Estimates Table B19013** (Median Household Income across all 120 Kentucky counties).
+* **Geographic Boundaries:** U.S. Census Bureau `cb_2025_us_all_500k.zip` Cartographic Boundary Shapefiles (Counties, Congressional Districts, State Senate `SLDU`, State House `SLDL`) and Kentucky Geography Network / SBE `Ky_SBE_VTD_Boundaries_WM` precinct shapefile, projected to **EPSG:3089**.
 
 ## Data Anomalies & Processing Notes
 
@@ -44,7 +45,11 @@ When the Kentucky State Board of Elections publishes the corresponding **2026 Ge
   5. `Total`
 * **Contest Footer Rows:** Each contest concludes with `Cast Votes:`, `Undervotes:`, and `Overvotes:` lines across the same 5 columns, allowing exact drop-off and straight-ticket rate calculations.
 
-### 3. County & Election Night Reporting Anomalies
+### 3. Precinct Boundaries & U.S. Census CSV Processing
+* **Kentucky SBE VTD Precinct Shapefile (`Ky_SBE_VTD_Boundaries_WM`):** Updated October 2026 (`created_da = 2026-10-13`), providing statewide precinct polygons across all 120 counties. Joins cleanly to monthly SBE precinct Excel tabs on `CountyName` and `PrecinctCo` (`A101`, `B101`, etc.).
+* **Transposed `data.census.gov` CSV Exports:** Web table downloads from `data.census.gov` (`ACSDT5Y2023.B19013-*.csv`) place each county in a separate `<County> County, Kentucky!!Estimate` column. `python scripts/analyze_ky_census_vs_turnout.py` parses all 120 `!!Estimate` columns directly without requiring live API access.
+
+### 4. County & Election Night Reporting Anomalies
 * **County Code vs. Federal FIPS Numbering:** Kentucky's internal `County_Code` numbers the 120 alphabetical counties sequentially (`001` Adair through `120` Woodford), whereas U.S. Census county FIPS codes use odd numbers only (`21001` through `21239`). All spatial joins match on normalized `County_Name` to prevent 50% join loss.
 * **Election Night Reporting PDF ID Offset:** On `vrsws.sos.ky.gov/liveresults/CumulativePdf/{id}`, IDs `1` and `2` are statewide/federal summary placeholders; the 120 alphabetical counties run from **ID `3` (Adair)** through **ID `122` (Woodford)**.
 * **Vendor PDF Layout Differences (ES&S vs. Harp / Hart):**
@@ -57,7 +62,15 @@ When the Kentucky State Board of Elections publishes the corresponding **2026 Ge
 
 ## Maps & Visual Outputs
 
-### 1. Woodford County Deep-Dive Case Study (2017–2026)
+### 1. Socioeconomic Cross-Reference (U.S. Census ACS vs. 2026 Turnout)
+
+**Median Household Income (2023 ACS 5-Year) vs. 2026 Voter Turnout Across All 120 Counties**
+![Kentucky Counties (N = 120): U.S. Census Median Household Income vs. 2026 Voter Turnout](output_png/ky_census_income_vs_turnout_2026.png)
+
+### 2. Woodford County Deep-Dive Case Study (2017–2026)
+
+**Precinct-Level Voter Registration Geography (October 2026)**
+![Woodford County, Kentucky: Precinct-Level Voter Registration Geography (October 2026)](output_png/woodford_precinct_partisan_maps_2026-10.png)
 
 **Longitudinal Registration, Bluegrass Peers, Demographics & Precinct Profile**
 ![Woodford County, Kentucky: Longitudinal Registration, Regional Context, Demographics & Precinct Profile (2017–2026)](output_png/woodford_county_deep_dive_2017_2026.png)
@@ -65,7 +78,11 @@ When the Kentucky State Board of Elections publishes the corresponding **2026 Ge
 **November 3, 2026 General Election Ticket-Splitting & Voting Mode Breakdown**
 ![Woodford County, Kentucky: November 3, 2026 General Election Ticket-Splitting & Voting Mode Breakdown](output_png/woodford_2026g_ticket_splitting_and_modes.png)
 
-### 2. 2026 Primary Turnout by Registered Party, Age & Sex
+**Registered Electorate Breakdown: Votes vs. Did Not Vote (DNV)**
+![Woodford County, Kentucky: November 3, 2026 General Election Electorate Breakdown (Votes vs. DNV)](output_png/woodford_2026g_electorate_pie.png)
+![Woodford County, Kentucky: 2026 Primary 6-Slice Electorate Breakdown (Voted vs. Did Not Vote by Party)](output_png/woodford_2026p_6slice_electorate_pie.png)
+
+### 3. 2026 Primary Turnout by Registered Party, Age & Sex
 
 **County Turnout Rates by Party & Turnout Gap (`REP % − DEM %`)**
 ![Kentucky 2026 Primary Voter Turnout by Registered Party Across All 120 Counties](output_png/ky_2026p_party_turnout_maps.png)
@@ -78,7 +95,7 @@ When the Kentucky State Board of Elections publishes the corresponding **2026 Ge
 **Statewide Turnout by Age Cohort (`17–24` to `62 & over`), Party & Sex**
 ![Kentucky 2026 Primary Voter Turnout by Age Cohort, Party Affiliation, and Sex](output_png/ky_2026p_turnout_by_age_sex_party.png)
 
-### 3. November 3, 2026 General Election Turnout
+### 4. November 3, 2026 General Election Turnout
 
 **County Voter Turnout Map & Tier Breakdown**
 ![Kentucky Voter Turnout by County: November 3, 2026 General Election](output_png/ky_county_voter_turnout_2026_11.png)
@@ -87,7 +104,7 @@ When the Kentucky State Board of Elections publishes the corresponding **2026 Ge
 ![Kentucky County Voter Turnout vs. Partisan Registration](output_png/ky_2026_turnout_vs_party_scatter.png)
 ![Kentucky County Voter Turnout vs. Independent & Unaffiliated Registration](output_png/ky_2026_turnout_vs_oth_scatter.png)
 
-### 4. County Partisan Registration: Majority (≥50%) vs. Plurality (<50%)
+### 5. County Partisan Registration: Majority (≥50%) vs. Plurality (<50%)
 
 **October 2026 County Map & Summary Tables**
 ![Kentucky Voter Registration: Plurality vs. Majority Party by County (October 2026)](output_png/ky_plurality_majority_map_with_tables_2026-10.png)
@@ -98,7 +115,7 @@ When the Kentucky State Board of Elections publishes the corresponding **2026 Ge
 **2017–2026 County Partisan Margin Swing**
 ![Kentucky County Partisan Registration Swing: February 2017 to October 2026](output_png/ky_county_partisan_swing_2017-02_to_2026-10.png)
 
-### 5. Legislative Districts (Congressional, State Senate & State House)
+### 6. Legislative Districts (Congressional, State Senate & State House)
 
 **U.S. Congressional Districts (6 Seats — 2017–2026 Trends & October 2026 Map)**
 ![Kentucky Congressional Districts: Voter Registration Share Trends (2017–2026)](output_png/ky_congressional_trends_2017_2026.png)
@@ -110,7 +127,7 @@ When the Kentucky State Board of Elections publishes the corresponding **2026 Ge
 **Kentucky State House Districts (100 Seats — October 2026)**
 ![Kentucky State House Districts (100 Seats): Plurality vs. Majority Party (October 2026)](output_png/ky_house_plurality_majority_map_with_tables_2026-10.png)
 
-### 6. Statewide Trends & Gender Breakdown
+### 7. Statewide Trends & Gender Breakdown
 
 **Statewide Democratic vs. Republican Share (0%–100% Scale)**
 ![Kentucky Statewide Voter Registration Share (2017–2026)](output_png/ky_dem_rep_registration_share_2017_2026_0_100.png)
