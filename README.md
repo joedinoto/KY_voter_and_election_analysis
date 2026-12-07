@@ -9,10 +9,10 @@ A county-level, legislative-district, and precinct-level analysis of Kentucky vo
 ### Election Visuals
 
 **Partisan Registration Shift**
-![Kentucky Partisan Registration Shift](https://https://github.comoutput_png/ky_reg_shift_2017_2026_3089.png)
+![Kentucky Partisan Registration Shift](https://github.com/joedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_reg_shift_2017_2026_3089.png)
 
 **Registration Shift vs. Presidential Vote Swing**
-![Registration Shift vs Presidential Vote Swing](https://https://github.comoutput_png/ky_reg_shift_vs_pres_swing_scatter.png)
+![Registration Shift vs Presidential Vote Swing](https://github.com/joedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_reg_shift_vs_pres_swing_scatter.png)
 
 ## Directory Structure
 
