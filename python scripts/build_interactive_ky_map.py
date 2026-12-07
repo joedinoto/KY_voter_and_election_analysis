@@ -39,6 +39,7 @@ m = folium.Map(
     tiles=None,
     width="100%",
     height="65%",
+    attribution_control=False,
 )
 
 layers = [
