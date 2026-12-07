@@ -2,6 +2,18 @@
 
 A county-level, legislative-district, and precinct-level analysis of Kentucky voter registration trends (February 2017 – October 2026) cross-referenced with 2026 Primary turnout, November 3, 2026 General Election results, and U.S. Census socioeconomic data across all 120 counties, 6 U.S. Congressional districts, 38 State Senate districts, 100 State House districts, and Woodford County precincts.
 
+## Interactive County Explorer & Election Realignment
+
+* **Live Interactive Map:** [Explore Kentucky County Registration & Election Results](https://joedinoto.github.io/KY_voter_and_election_analysis/)
+
+### Election Visuals
+
+**Partisan Registration Shift**
+![Kentucky Partisan Registration Shift](https://https://github.comoutput_png/ky_reg_shift_2017_2026_3089.png)
+
+**Registration Shift vs. Presidential Vote Swing**
+![Registration Shift vs Presidential Vote Swing](https://https://github.comoutput_png/ky_reg_shift_vs_pres_swing_scatter.png)
+
 ## Directory Structure
 
 * **`data/`**: Raw monthly and election-snapshot registration spreadsheets (`.xls` / `.xlsx`), official State Board of Elections / Secretary of State turnout and results PDFs (`2026P Turnout Age Gender.pdf`, `woodford_2026g_cumulative.pdf`), and U.S. Census Bureau ACS exports (`ACSDT5Y2023.B19013-*.csv`).
