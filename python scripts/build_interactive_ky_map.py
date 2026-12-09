@@ -16,18 +16,19 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(SCRIPT_DIR)
 
 CORR_CSV = os.path.join(
-    BASE_DIR, "output_csv", "ky_realignment_vs_vote_swing_2020_2024.csv"
+    BASE_DIR, "output_csv", "ky_realignment_vs_vote_swing_2020_2026.csv"
 )
 PARQUET_PATH = os.path.join(
     BASE_DIR, "shapefiles", "ky_counties_500k_3089.parquet"
 )
 OUT_HTML = os.path.join(BASE_DIR, "maps", "ky_interactive_explorer.html")
+OUT_DOCS_HTML = os.path.join(BASE_DIR, "docs", "index.html")
 
 # 1. Load GeoParquet and reproject to WGS84 (EPSG:4326) for Leaflet
 gdf = gpd.read_parquet(PARQUET_PATH).to_crs(epsg=4326)
 gdf["fips"] = gdf["fips"].astype(str).str.strip()
 
-# 2. Load cross-referenced registration + election metrics
+# 2. Load cross-referenced registration + election metrics (2017–2026)
 df = pd.read_csv(CORR_CSV)
 df["fips"] = df["fips"].astype(str).str.strip()
 geo_merged = gdf.merge(df, on="fips", how="left")
@@ -43,7 +44,16 @@ m = folium.Map(
 )
 
 layers = [
-    ("2024 Presidential Margin (Rep - Dem)", "pres24_margin", "RdBu_r", True),
+    ("2026 U.S. Senate Margin (Barr - Booker)", "sen26_margin", "RdBu_r", True),
+    ("2026 U.S. House Margin (Rep - Dem)", "house26_margin", "RdBu_r", False),
+    (
+        "2024 Pres to 2026 Senate Swing",
+        "pres24_to_sen26_swing",
+        "coolwarm",
+        False,
+    ),
+    ("2026 General Election Turnout (%)", "turnout_2026", "YlGnBu", False),
+    ("2024 Presidential Margin (Rep - Dem)", "pres24_margin", "RdBu_r", False),
     (
         "2017–2026 Registration Shift Toward Rep",
         "margin_shift_toward_rep",
@@ -145,6 +155,7 @@ panel_html = f"""
     background: #ffffff;
     border-top: 2px solid #cbd5e1;
     overflow-y: auto;
+    overflow-x: auto;
   }}
   #county-header {{
     display: flex;
@@ -190,18 +201,19 @@ panel_html = f"""
   table.ky-stats {{
     width: 100%;
     border-collapse: collapse;
-    font-size: 13.5px;
+    font-size: 13px;
+    white-space: nowrap;
   }}
   table.ky-stats th {{
     background: #f1f5f9;
     color: #334155;
     text-align: left;
-    padding: 7px 9px;
+    padding: 7px 8px;
     border-bottom: 2px solid #cbd5e1;
     font-weight: 600;
   }}
   table.ky-stats td {{
-    padding: 8px 9px;
+    padding: 7px 8px;
     border-bottom: 1px solid #e2e8f0;
     color: #0f172a;
     font-variant-numeric: tabular-nums;
@@ -233,7 +245,6 @@ panel_html = f"""
     color: #b91c1c;
     border-color: #fca5a5;
   }}
-  /* Slide-out Column Definitions Drawer */
   #glossary-drawer {{
     position: fixed;
     top: 0;
@@ -308,6 +319,22 @@ panel_html = f"""
   </div>
   <div id="glossary-body">
     <div class="glossary-item">
+      <strong>2026 Sen Margin</strong>
+      2026 U.S. Senate general election vote share margin (<em>Andy Barr % − Charles Booker %</em>) out of all votes cast. Positive (+) values indicate a Republican win; negative (−) values indicate a Democratic win.
+    </div>
+    <div class="glossary-item">
+      <strong>2026 House Margin</strong>
+      2026 U.S. House general election vote share margin (<em>Rep % − Dem %</em>) across Kentucky Congressional Districts 1–6 (includes unopposed races).
+    </div>
+    <div class="glossary-item">
+      <strong>24 Pres → 26 Sen Swing</strong>
+      Change in margin from the 2024 Presidential race to the 2026 U.S. Senate race (<em>2026 Sen Margin − 2024 Pres Margin</em>). Negative values show counties that swung toward the Democratic candidate compared to 2024.
+    </div>
+    <div class="glossary-item">
+      <strong>2026 Turnout</strong>
+      Total votes cast in the 2026 U.S. Senate race divided by November 2026 registered voters.
+    </div>
+    <div class="glossary-item">
       <strong>Registered (2026)</strong>
       Total active registered voters in the county as of November 2026.
     </div>
@@ -317,27 +344,23 @@ panel_html = f"""
     </div>
     <div class="glossary-item">
       <strong>2017 Reg Margin &amp; 2026 Reg Margin</strong>
-      Republican registration share minus Democratic registration share (<em>Rep % − Dem %</em>). Positive (+) values indicate a Republican registration advantage; negative (−) values indicate a Democratic registration advantage.
+      Republican registration share minus Democratic registration share (<em>Rep % − Dem %</em>).
     </div>
     <div class="glossary-item">
       <strong>Reg Shift (Rep)</strong>
-      Net change in registration margin from 2017 to 2026 (<em>2026 Reg Margin − 2017 Reg Margin</em>). Positive values show movement toward Republican registration.
+      Net change in registration margin from 2017 to 2026 (<em>2026 Reg Margin − 2017 Reg Margin</em>).
     </div>
     <div class="glossary-item">
       <strong>2020 Pres Margin &amp; 2024 Pres Margin</strong>
-      General election vote share margin (<em>Trump % − Biden/Harris %</em>) out of all votes cast in that race.
+      General election presidential margin (<em>Trump % − Biden/Harris %</em>).
     </div>
     <div class="glossary-item">
       <strong>20–24 Pres Swing</strong>
-      Change in presidential margin between 2020 and 2024 (<em>2024 Pres Margin − 2020 Pres Margin</em>). Positive values indicate a shift toward the Republican ticket.
+      Change in presidential margin between 2020 and 2024 (<em>2024 Pres Margin − 2020 Pres Margin</em>).
     </div>
     <div class="glossary-item">
-      <strong>2023 Gov Margin</strong>
-      2023 Gubernatorial general election margin (<em>Cameron % − Beshear %</em>). Negative values indicate counties won by Democrat Andy Beshear.
-    </div>
-    <div class="glossary-item">
-      <strong>Gov-to-Pres Split</strong>
-      Ticket-splitting gap between the 2024 Presidential race and the 2023 Governor's race (<em>2024 Pres Margin − 2023 Gov Margin</em>). Large positive numbers show counties that voted heavily Democratic for Governor in 2023 and Republican for President in 2024.
+      <strong>2023 Gov Margin &amp; Gov-to-Pres Split</strong>
+      2023 Gubernatorial margin (<em>Cameron % − Beshear %</em>) and the ticket-splitting gap (<em>2024 Pres Margin − 2023 Gov Margin</em>).
     </div>
     <div class="glossary-item">
       <strong>2024 Turnout</strong>
@@ -359,6 +382,10 @@ panel_html = f"""
     <thead>
       <tr>
         <th>County</th>
+        <th>2026 Sen Margin</th>
+        <th>2026 House Margin</th>
+        <th>24 Pres→26 Sen Swing</th>
+        <th>2026 Turnout</th>
         <th>Registered (2026)</th>
         <th>Reg Growth (17–26)</th>
         <th>2017 Reg Margin</th>
@@ -374,7 +401,7 @@ panel_html = f"""
     </thead>
     <tbody id="ky-stats-body">
       <tr class="hover-preview">
-        <td colspan="12">Hover over any county on the map to preview its metrics...</td>
+        <td colspan="16">Hover over any county on the map to preview its metrics...</td>
       </tr>
     </tbody>
   </table>
@@ -386,7 +413,7 @@ document.addEventListener("DOMContentLoaded", function() {{
   const bottomLeftCorner = document.querySelector(".leaflet-bottom.leaflet-left");
   const searchBox = document.getElementById("county-search-box");
 
- // --- 1. Collect the 5 individual SVG color bars inside the legend control ---
+  // --- 1. Collect the 9 individual SVG color bars inside the legend control ---
   const layerNames = {layer_names_js};
   const legendControl = document.querySelector("#legend.leaflet-control") || document.querySelector(".legend.leaflet-control");
   if (legendControl && bottomLeftCorner) {{
@@ -409,19 +436,7 @@ document.addEventListener("DOMContentLoaded", function() {{
     }});
   }}
 
-  if (topRightCorner && searchBox) {{
-    topRightCorner.appendChild(searchBox);
-    L.DomEvent.disableClickPropagation(searchBox);
-    L.DomEvent.disableScrollPropagation(searchBox);
-  }}
-
-  function showOnlyLegend(activeIdx) {{
-    svgLegends.forEach((el, idx) => {{
-      el.style.display = (idx === activeIdx) ? "block" : "none";
-    }});
-  }}
-
-  // Show only the initial layer's legend (index 0)
+  // Show only the initial layer's legend (index 0: 2026 U.S. Senate Margin)
   showOnlyLegend(0);
 
   {map_var}.on("baselayerchange", function(e) {{
@@ -492,6 +507,10 @@ document.addEventListener("DOMContentLoaded", function() {{
     return `
       <tr class="${{isPreview ? "hover-preview" : ""}}">
         <td>${{badge}}<strong>${{props.County_Name}}</strong>${{removeBtn}}</td>
+        <td><strong>${{fmtSigned(props.sen26_margin)}}</strong></td>
+        <td>${{fmtSigned(props.house26_margin)}}</td>
+        <td><strong>${{fmtSigned(props.pres24_to_sen26_swing)}}</strong></td>
+        <td>${{fmtPct(props.turnout_2026)}}</td>
         <td><strong>${{Number(props.reg_end).toLocaleString()}}</strong></td>
         <td>${{fmtSigned(props.reg_growth_pct)}}</td>
         <td>${{fmtSigned(props.margin_start)}}</td>
@@ -524,7 +543,7 @@ document.addEventListener("DOMContentLoaded", function() {{
     if (hoverLayer && !pinnedLayers.includes(hoverLayer) && pinnedLayers.length < 3) {{
       rowsHtml += buildRowHtml(hoverLayer.feature.properties, -1, true);
     }} else if (pinnedLayers.length === 0 && !hoverLayer) {{
-      rowsHtml = `<tr class="hover-preview"><td colspan="12">Hover over any county on the map to preview its metrics...</td></tr>`;
+      rowsHtml = `<tr class="hover-preview"><td colspan="16">Hover over any county on the map to preview its metrics...</td></tr>`;
     }}
 
     tbody.innerHTML = rowsHtml;
@@ -593,22 +612,16 @@ document.addEventListener("DOMContentLoaded", function() {{
     }});
   }});
 
-  // --- 4. County Search Autocomplete Handler ---
   const searchInput = document.getElementById("county-search-input");
-  function handleSearchSelect() {{
+  searchInput.addEventListener("change", function() {{
     const val = searchInput.value.trim().toUpperCase();
     if (layerByName[val]) {{
       const target = layerByName[val];
       if (!pinnedLayers.includes(target)) {{
         togglePinLayer(target);
       }}
+      {map_var}.fitBounds(target.getBounds(), {{ maxZoom: 9 }});
       searchInput.value = "";
-    }}
-  }}
-  searchInput.addEventListener("change", handleSearchSelect);
-  searchInput.addEventListener("keydown", function(e) {{
-    if (e.key === "Enter") {{
-      handleSearchSelect();
     }}
   }});
 }});
@@ -616,5 +629,11 @@ document.addEventListener("DOMContentLoaded", function() {{
 """
 
 m.get_root().html.add_child(branca.element.Element(panel_html))
+
+os.makedirs(os.path.dirname(OUT_HTML), exist_ok=True)
+os.makedirs(os.path.dirname(OUT_DOCS_HTML), exist_ok=True)
+
 m.save(OUT_HTML)
-print(f"Saved updated explorer -> {OUT_HTML}")
+m.save(OUT_DOCS_HTML)
+print(f"Saved interactive explorer -> {OUT_HTML}")
+print(f"Saved GitHub Pages entry   -> {OUT_DOCS_HTML}")
