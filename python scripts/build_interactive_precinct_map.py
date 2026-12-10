@@ -27,7 +27,7 @@ OUT_HTML = os.path.join(BASE_DIR, "maps", "ky_2026_precinct_explorer.html")
 # 1. Load VTD GeoParquet in EPSG:3089, simplify slightly for snappy browser performance, then reproject to WGS84
 vtd = gpd.read_parquet(VTD_PARQUET)
 vtd["geometry"] = vtd["geometry"].simplify(
-    tolerance=120, preserve_topology=True
+    tolerance=250, preserve_topology=True
 )
 vtd = vtd.to_crs(epsg=4326)
 
@@ -131,7 +131,7 @@ layers = [
 ]
 
 for layer_name, col, cmap, show_default in layers:
-  vtd_slim.explore(
+  vtd_slim[[col, "geometry"]].explore(
       m=m,
       column=col,
       name=layer_name,
@@ -316,6 +316,13 @@ panel_html = f"""
     border-color: #fca5a5;
   }}
 </style>
+
+
+<div style="position:fixed; top:12px; left:54px; z-index:1000; background:#ffffff; padding:6px 12px; border-radius:5px; box-shadow:0 1px 5px rgba(0,0,0,0.35); font-size:13px; font-weight:600;">
+  <a href="index.html" style="color:#2563eb; text-decoration:none; margin-right:10px;">← County View (120 Counties)</a>
+  <span style="color:#64748b;">|</span>
+  <span style="color:#0f172a; margin-left:10px;">Precinct View (3,194 VTDs)</span>
+</div>
 
 <div id="county-zoom-box" class="leaflet-control">
   <label for="county-zoom-input">Zoom to County:</label>
