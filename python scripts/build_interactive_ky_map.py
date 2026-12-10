@@ -10,6 +10,8 @@ import os
 import branca.element
 import folium
 import geopandas as gpd
+import matplotlib
+import matplotlib.colors as mcolors
 import pandas as pd
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -43,9 +45,20 @@ m = folium.Map(
     attribution_control=False,
 )
 
+
+matplotlib.colormaps.register(
+    mcolors.LinearSegmentedColormap.from_list(
+        "blue_gold_red",
+        ["#1e3a8a", "#2563eb", "#facc15", "#dc2626", "#7f1d1d"],
+        N=256,
+    ),
+    force=True,
+)
+cmap_tricolor = "blue_gold_red"
+
 layers = [
-    ("2026 U.S. Senate Margin (Barr - Booker)", "sen26_margin", "RdBu_r", True),
-    ("2026 U.S. House Margin (Rep - Dem)", "house26_margin", "RdBu_r", False),
+    ("2026 U.S. Senate Margin (Barr - Booker)", "sen26_margin", cmap_tricolor, True),
+    ("2026 U.S. House Margin (Rep - Dem)", "house26_margin", cmap_tricolor, False),
     (
         "2024 Pres to 2026 Senate Swing",
         "pres24_to_sen26_swing",
@@ -53,7 +66,7 @@ layers = [
         False,
     ),
     ("2026 General Election Turnout (%)", "turnout_2026", "YlGnBu", False),
-    ("2024 Presidential Margin (Rep - Dem)", "pres24_margin", "RdBu_r", False),
+    ("2024 Presidential Margin (Rep - Dem)", "pres24_margin", cmap_tricolor, False),
     (
         "2017–2026 Registration Shift Toward Rep",
         "margin_shift_toward_rep",
@@ -71,11 +84,14 @@ layers = [
 ]
 
 for layer_name, col, cmap, show_default in layers:
+  is_div = cmap == "blue_gold_red"
   geo_merged.explore(
       m=m,
       column=col,
       name=layer_name,
       cmap=cmap,
+      vmin=-65 if is_div else None,
+      vmax=65 if is_div else None,
       overlay=False,
       tooltip=False,
       popup=False,
@@ -113,7 +129,7 @@ county_options_html = "\n".join(
 panel_html = f"""
 <style>
   .leaflet-container {{
-    background: #f1f5f9 !important;
+    background: #cbd5e1 !important;
   }}
   html, body {{
     height: 100%;
@@ -409,6 +425,11 @@ panel_html = f"""
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {{
+
+  L.control.attribution({{ position: "bottomright", prefix: false }})
+    .addAttribution('Data: <a href="' + "https://elect.ky.gov/results/Pages/default.aspx" + '" target="_blank" rel="noopener">Kentucky State Board of Elections</a>')
+    .addTo({map_var});
+
   const topRightCorner = document.querySelector(".leaflet-top.leaflet-right");
   const bottomLeftCorner = document.querySelector(".leaflet-bottom.leaflet-left");
   const searchBox = document.getElementById("county-search-box");
