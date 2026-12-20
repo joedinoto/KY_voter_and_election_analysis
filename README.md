@@ -6,7 +6,7 @@ A county-level, legislative-district, and precinct-level analysis of Kentucky vo
 
 * **Live Interactive Map:** [Explore Kentucky County Registration & Election Results](https://joedinoto.github.io/KY_voter_and_election_analysis/)
 
-* **Historical Voter Turnout Explorer (1998–2026):** [Interactive Kentucky County Turnout Map & Time-Series Dashboard](https://github.io) — Click any of Kentucky's 120 counties to compare General vs. Primary turnout, gender gaps, age cohorts, and party participation against statewide averages.
+* **Historical Voter Turnout Explorer (1998–2026):** [Interactive Kentucky County Turnout Map & Time-Series Dashboard](https://joe.dinoto.github.io/KY_voter_and_election_analysis/ky_historical_turnout_explorer.html) — Click any of Kentucky's 120 counties to compare General vs. Primary turnout, gender gaps, age cohorts, and party participation against statewide averages.
 
 
 ### Election Visuals
