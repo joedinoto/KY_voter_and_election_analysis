@@ -165,20 +165,20 @@ When the Kentucky State Board of Elections publishes the corresponding **2026 Ge
 ### 8. Historical Turnout Trends & County Dispersion (2006–2026)
 
 **Statewide Turnout by Election Cycle (Presidential, Midterm & Gubernatorial)**
-![Kentucky Statewide Voter Turnout by Election Cycle (2006–2026)](https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_turnout_by_election_cycle_2006_2026.png)
+![Kentucky Statewide Voter Turnout by Election Cycle (2006–2026)](https://https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_turnout_by_election_cycle_2006_2026.png)
 
 **Generational Turnout Gap & Partisan/Gender Trends**
-![Kentucky General Election Turnout by Age Cohort (2006–2026)](https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_generational_turnout_gap_2006_2026.png)
-![Kentucky General Election Turnout by Party Affiliation & Sex (2006–2026)](https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_partisan_and_gender_turnout_2006_2026.png)
+![Kentucky General Election Turnout by Age Cohort (2006–2026)](https://https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_generational_turnout_gap_2006_2026.png)
+![Kentucky General Election Turnout by Party Affiliation & Sex (2006–2026)](https://https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_partisan_and_gender_turnout_2006_2026.png)
 
 **120-County Dispersion vs. Statewide Average: By Party (General & Primary)**
-![Kentucky General Election Turnout by Party Across All 120 Counties (2006–2026)](https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_county_spaghetti_general_by_party_2006_2026.png)
-![Kentucky Primary Election Turnout by Party Across All 120 Counties (2006–2026)](https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_county_spaghetti_primary_by_party_2006_2026.png)
+![Kentucky General Election Turnout by Party Across All 120 Counties (2006–2026)](https://https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_county_spaghetti_general_by_party_2006_2026.png)
+![Kentucky Primary Election Turnout by Party Across All 120 Counties (2006–2026)](https://https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_county_spaghetti_primary_by_party_2006_2026.png)
 
 **120-County Dispersion vs. Statewide Average: By Sex (General & Primary)**
-![Kentucky General Election Turnout by Sex Across All 120 Counties (2006–2026)](https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_county_spaghetti_general_by_sex_2006_2026.png)
-![Kentucky Primary Election Turnout by Sex Across All 120 Counties (2006–2026)](https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_county_spaghetti_primary_by_sex_2006_2026.png)
+![Kentucky General Election Turnout by Sex Across All 120 Counties (2006–2026)](https://https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_county_spaghetti_general_by_sex_2006_2026.png)
+![Kentucky Primary Election Turnout by Sex Across All 120 Counties (2006–2026)](https://https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_county_spaghetti_primary_by_sex_2006_2026.png)
 
 **120-County Dispersion vs. Statewide Average: By Age Cohort (General & Primary)**
-![Kentucky General Election Turnout by Age Cohort Across All 120 Counties (2006–2026)](https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_county_spaghetti_general_by_age_2006_2026.png)
-![Kentucky Primary Election Turnout by Age Cohort Across All 120 Counties (2006–2026)](https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_county_spaghetti_primary_by_age_2006_2026.png)
+![Kentucky General Election Turnout by Age Cohort Across All 120 Counties (2006–2026)](https://https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_county_spaghetti_general_by_age_2006_2026.png)
+![Kentucky Primary Election Turnout by Age Cohort Across All 120 Counties (2006–2026)](https://https://github.comjoedinoto/KY_voter_and_election_analysis/raw/main/output_png/ky_county_spaghetti_primary_by_age_2006_2026.png)
