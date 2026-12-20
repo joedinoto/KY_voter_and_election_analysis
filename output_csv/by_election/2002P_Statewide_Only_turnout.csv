@@ -1,0 +1,17 @@
+Year,Election_Type,Election_Code,Page,Geography_Type,Geography_Name,Age_Group,Sex,Total_Reg,Total_Voted,Total_Pct,Dem_Reg,Dem_Voted,Dem_Pct,Rep_Reg,Rep_Voted,Rep_Pct,Other_Reg,Other_Voted,Other_Pct,Source_File
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 1 (17-24),Females,148775,25085,16.9,79222,15600,19.7,55885,9202,16.5,13668,283,2.1,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 1 (17-24),Males,23712,67536,284.8,68,269,395.6,14440,55628,385.2,9204,11639,126.5,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 1 (17-24),All,284311,48980,17.2,147491,30040,20.4,111513,18406,16.5,25307,534,2.1,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 2 (25-34),Females,277977,51714,18.6,149646,32993,22.0,99694,17986,18.0,28637,735,2.6,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 2 (25-34),Males,259061,46548,18.0,126551,28067,22.2,104594,17722,16.9,27916,759,2.7,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 2 (25-34),All,312108,117901,37.8,276197,61060,22.1,204,288,141.2,35707,56553,158.4,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 3 (35-49),Females,452581,132491,29.3,271551,91074,33.5,150204,40171,26.7,30826,1246,4.0,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 3 (35-49),Males,419111,124610,29.7,232348,82005,35.3,155053,41194,26.6,31710,1411,4.4,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 3 (35-49),All,871692,257100,29.5,503899,173079,34.3,305257,81365,26.7,62536,2656,4.2,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 4 (50-61),Females,273774,99979,36.5,178813,76358,42.7,82158,23008,28.0,12803,613,4.8,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 4 (50-61),Males,257741,106844,41.5,161133,75435,46.8,81839,30559,37.3,14769,850,5.8,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 4 (50-61),All,531515,212822,40.0,339946,151793,44.7,163997,59567,36.3,27572,1462,5.3,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 5 (62 & over),Females,318303,120644,37.9,215339,87344,40.6,94012,32844,34.9,8952,456,5.1,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 5 (62 & over),Males,241619,111610,46.2,160847,80032,49.8,72646,31017,42.7,8126,561,6.9,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Age Group 5 (62 & over),All,559922,232254,41.5,376186,167376,44.5,166658,63861,38.3,17078,1017,6.0,2002P_Statewide_Turnout_Age_Gender_Party.pdf
+2002,Primary,2002P,1,Statewide,Statewide,Total,All,2559548,869057,34.0,1643719,583348,35.5,747629,223487,29.9,168200,62222,37.0,2002P_Statewide_Turnout_Age_Gender_Party.pdf

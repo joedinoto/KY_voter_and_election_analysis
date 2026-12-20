@@ -5,3 +5,7 @@ __pycache__/
 *.zip
 .env
 results/
+
+turnout/
+__pycache__/
+*.pyc

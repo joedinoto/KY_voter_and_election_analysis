@@ -1,0 +1,58 @@
+Source_File,Election_Code,Year,Election_Type,Total_Rows,Counties_Parsed,Unknown_Geo_Rows,Status,Notes
+1998G_County_Turnout_Age_Gender_Party.pdf,1998G,1998,General,1554,94,0,WARNING,"Cached (Expected 120 counties, found 94)"
+1998P_County_Turnout_Age_Gender_Party.pdf,1998P,1998,Primary,1817,116,0,WARNING,"Cached (Expected 120 counties, found 116)"
+1999G_County_Turnout_Age_Gender_Party.pdf,1999G,1999,General,1774,118,0,WARNING,"Cached (Expected 120 counties, found 118)"
+1999P_County_Turnout_Age_Gender_Party.pdf,1999P,1999,Primary,1653,119,0,WARNING,"Cached (Expected 120 counties, found 119)"
+2000G_County_Turnout_Age_Gender_Party.pdf,2000G,2000,General,1771,120,0,OK,Cached (Clean extraction)
+2000G_Statewide_Turnout_Age_Gender_Party.pdf,2000G,2000,General,15,0,0,OK,Cached (Statewide-only report (verified))
+2000P_County_Turnout_Age_Gender_Party.pdf,2000P,2000,Primary,1757,118,0,WARNING,"Cached (Expected 120 counties, found 118)"
+2002G_Statewide_Turnout_Age_Gender_Party.pdf,2002G,2002,General,16,0,0,OK,Cached (Statewide-only report (verified))
+2002P_Statewide_Turnout_Age_Gender_Party.pdf,2002P,2002,Primary,16,0,0,OK,Cached (Statewide-only report (verified))
+2003G_County_Turnout_Age_Gender_Party.pdf,2003G,2003,General,1490,118,0,WARNING,"Cached (Expected 120 counties, found 118)"
+2003G_Statewide_Turnout_Age_Gender_Party.pdf,2003G,2003,General,16,0,0,OK,Cached (Statewide-only report (verified))
+2004G_County_Turnout_Age_Gender_Party.pdf,2004G,2004,General,10,0,0,OK,Cached (Statewide-only report (verified))
+2004G_Statewide_Turnout_Age_Gender_Party.pdf,2004G,2004,General,0,0,0,SKIPPED_MISLINKED,Mislinked non-turnout scan on KY SBE
+2004P_County_Turnout_Age_Gender_Party.pdf,2004P,2004,Primary,1353,119,0,WARNING,"Cached (Expected 120 counties, found 119)"
+2004P_Statewide_Turnout_Age_Gender_Party.pdf,2004P,2004,Primary,15,0,0,OK,Cached (Statewide-only report (verified))
+2006G_County_Turnout_Age_Gender_Party.pdf,2006G,2006,General,1920,120,0,OK,Clean extraction
+2006G_Statewide_Turnout_Age_Gender_Party.pdf,2006G,2006,General,0,0,0,SKIPPED_MISLINKED,Mislinked non-turnout scan on KY SBE
+2006P_Turnout_Age_Gender_Party.pdf,2006P,2006,Primary,4240,120,0,OK,Clean extraction
+2007G_County_Turnout_Age_Gender_Party.pdf,2007G,2007,General,16,0,0,OK,Statewide-only report (verified)
+2007G_Statewide_Turnout_Age_Gender_Party.pdf,2007G,2007,General,1920,120,0,OK,Clean extraction
+2007P_Statewide_Turnout_Age_Gender_Party.pdf,2007P,2007,Primary,4240,120,0,OK,Clean extraction
+2008G_County_Turnout_Age_Gender_Party.pdf,2008G,2008,General,2320,0,0,OK,Statewide-only report (verified)
+2008G_Statewide_Turnout_Age_Gender_Party.pdf,2008G,2008,General,1920,120,0,OK,Clean extraction
+2008P_County_Turnout_Age_Gender_Party.pdf,2008P,2008,Primary,2320,0,0,OK,Statewide-only report (verified)
+2008P_Statewide_Turnout_Age_Gender_Party.pdf,2008P,2008,Primary,1920,120,0,OK,Clean extraction
+2010G_County_Turnout_Age_Gender_Party.pdf,2010G,2010,General,2320,0,0,OK,Statewide-only report (verified)
+2010G_Statewide_Turnout_Age_Gender_Party.pdf,2010G,2010,General,1920,120,0,OK,Clean extraction
+2010P_County_Turnout_Age_Gender_Party.pdf,2010P,2010,Primary,2320,0,0,OK,Statewide-only report (verified)
+2010P_Statewide_Turnout_Age_Gender_Party.pdf,2010P,2010,Primary,1920,120,0,OK,Clean extraction
+2011G_County_Turnout_Age_Gender_Party.pdf,2011G,2011,General,1920,120,0,OK,Clean extraction
+2011G_Statewide_Turnout_Age_Gender_Party.pdf,2011G,2011,General,2320,0,0,OK,Statewide-only report (verified)
+2011P_County_Turnout_Age_Gender_Party.pdf,2011P,2011,Primary,1920,120,0,OK,Clean extraction
+2011P_Statewide_Turnout_Age_Gender_Party.pdf,2011P,2011,Primary,2320,0,0,OK,Statewide-only report (verified)
+2012G_County_Turnout_Age_Gender_Party.pdf,2012G,2012,General,1920,120,0,OK,Clean extraction
+2012G_Statewide_Turnout_Age_Gender_Party.pdf,2012G,2012,General,2320,0,0,OK,Statewide-only report (verified)
+2012P_County_Turnout_Age_Gender_Party.pdf,2012P,2012,Primary,1920,120,0,OK,Clean extraction
+2012P_Statewide_Turnout_Age_Gender_Party.pdf,2012P,2012,Primary,2320,0,0,OK,Statewide-only report (verified)
+2014G_Turnout_Age_Gender_Party.pdf,2014G,2014,General,4896,120,0,OK,Cached (Clean extraction)
+2014P_Turnout_Age_Gender_Party.pdf,2014P,2014,Primary,4896,120,0,OK,Cached (Clean extraction)
+2015G_Turnout_Age_Gender_Party.pdf,2015G,2015,General,4928,120,0,OK,Cached (Clean extraction)
+2015P_Turnout_Age_Gender_Party.pdf,2015P,2015,Primary,4896,120,0,OK,Cached (Clean extraction)
+2016G_Turnout_Age_Gender_Party.pdf,2016G,2016,General,4896,120,0,OK,Cached (Clean extraction)
+2016P_Turnout_Age_Gender_Party.pdf,2016P,2016,Primary,4896,120,0,OK,Cached (Clean extraction)
+2018G_Turnout_Age_Gender_Party.pdf,2018G,2018,General,4896,120,0,OK,Cached (Clean extraction)
+2018P_Turnout_Age_Gender_Party.pdf,2018P,2018,Primary,4896,120,0,OK,Cached (Clean extraction)
+2019G_Turnout_Age_Gender_Party.pdf,2019G,2019,General,5021,120,0,OK,Cached (Clean extraction)
+2019P_Turnout_Age_Gender_Party.pdf,2019P,2019,Primary,4923,120,0,OK,Cached (Clean extraction)
+2020G_Turnout_Age_Gender_Party.pdf,2020G,2020,General,5285,120,0,OK,Cached (Clean extraction)
+2020P_Turnout_Age_Gender_Party.pdf,2020P,2020,Primary,5184,120,0,OK,Cached (Clean extraction)
+2022G_Turnout_Age_Gender_Party.pdf,2022G,2022,General,5348,120,0,OK,Cached (Clean extraction)
+2022P_Turnout_Age_Gender_Party.pdf,2022P,2022,Primary,5326,120,0,OK,Cached (Clean extraction)
+2023G_Turnout_Age_Gender_Party.pdf,2023G,2023,General,5400,120,0,OK,Cached (Clean extraction)
+2023P_Turnout_Age_Gender_Party.pdf,2023P,2023,Primary,5385,120,0,OK,Cached (Clean extraction)
+2024G_Turnout_Age_Gender_Party.pdf,2024G,2024,General,5478,120,0,OK,Cached (Clean extraction)
+2024P_Turnout_Age_Gender_Party.pdf,2024P,2024,Primary,5415,120,0,OK,Cached (Clean extraction)
+2026G_Turnout_Age_Gender_Party.pdf,2026G,2026,General,5535,120,0,OK,Cached (Clean extraction)
+2026P_Turnout_Age_Gender_Party.pdf,2026P,2026,Primary,5513,120,0,OK,Cached (Clean extraction)

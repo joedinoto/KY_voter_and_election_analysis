@@ -1,0 +1,17 @@
+Year,Election_Type,Election_Code,Page,Geography_Type,Geography_Name,Age_Group,Sex,Total_Reg,Total_Voted,Total_Pct,Dem_Reg,Dem_Voted,Dem_Pct,Rep_Reg,Rep_Voted,Rep_Pct,Other_Reg,Other_Voted,Other_Pct,Source_File
+2007,General,2007G,1,Statewide,Statewide,Age Group 1 (17-24),Females,143608,22379,15.6,75529,12638,16.7,55471,8762,15.8,12608,979,7.8,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 1 (17-24),Males,130671,19671,15.1,64765,10303,15.9,55460,8387,15.1,10446,981,9.4,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 1 (17-24),All,274279,42050,15.3,140294,22941,16.4,110931,17149,15.5,23054,1960,8.5,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 2 (25-34),Females,264593,61808,23.4,140363,35766,25.5,100130,23193,23.2,24100,2849,11.8,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 2 (25-34),Males,240264,52773,22.0,116546,27191,23.3,99270,21991,22.2,24448,3591,14.7,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 2 (25-34),All,504857,114581,22.7,256909,62957,24.5,199400,45184,22.7,48548,6440,13.3,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 3 (35-49),Females,429875,154901,36.0,241951,92731,38.3,159776,56524,35.4,28148,5646,20.1,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 3 (35-49),Males,397865,141217,35.5,203425,75735,37.2,164041,58458,35.6,30399,7024,23.1,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 3 (35-49),All,827740,296118,35.8,445376,168466,37.8,323817,114982,35.5,58547,12670,21.6,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 4 (50-61),Females,322113,156358,48.5,201837,102816,50.9,104131,48596,46.7,16145,4946,30.6,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 4 (50-61),Males,298163,149267,50.1,175131,92233,52.7,104127,50361,48.4,18905,6673,35.3,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 4 (50-61),All,620276,305625,49.3,376968,195049,51.7,208258,98957,47.5,35050,11619,33.1,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 5 (62 & OVER),Females,341475,165572,48.5,224078,111111,49.6,106787,50895,47.7,10610,3566,33.6,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 5 (62 & OVER),Males,272080,152386,56.0,172871,99111,57.3,88608,48774,55.0,10601,4501,42.5,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Age Group 5 (62 & OVER),All,613555,317958,51.8,396949,210222,53.0,195395,99669,51.0,21211,8067,38.0,2007G_County_Turnout_Age_Gender_Party.pdf
+2007,General,2007G,1,Statewide,Statewide,Total,All,2840707,1076332,37.9,1616496,659635,40.8,1037801,375941,36.2,186410,40756,21.9,2007G_County_Turnout_Age_Gender_Party.pdf

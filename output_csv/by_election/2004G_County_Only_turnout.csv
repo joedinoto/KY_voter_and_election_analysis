@@ -1,0 +1,11 @@
+Year,Election_Type,Election_Code,Page,Geography_Type,Geography_Name,Age_Group,Sex,Total_Reg,Total_Voted,Total_Pct,Dem_Reg,Dem_Voted,Dem_Pct,Rep_Reg,Rep_Voted,Rep_Pct,Other_Reg,Other_Voted,Other_Pct,Source_File
+2004,General,2004G,1,Statewide,Statewide,All Ages,Females,153144,89112,58.2,79940,46636,58.3,59779,36485,61.0,13425,5991,44.6,2004G_County_Turnout_Age_Gender_Party.pdf
+2004,General,2004G,1,Statewide,Statewide,All Ages,All,217188,106335,49.0,148184,81500,55.0,118,46,39.0,68886,24789,36.0,2004G_County_Turnout_Age_Gender_Party.pdf
+2004,General,2004G,1,Statewide,Statewide,Age Group 2 (2544),All,376934,396312,105.1,260173,143490,55.2,1,200826,20082600.0,116760,51996,44.5,2004G_County_Turnout_Age_Gender_Party.pdf
+2004,General,2004G,1,Statewide,Statewide,Age Group 3 (95-49),Females,417508,306885,73.5,254956,170554,66.9,155559,107853,69.3,6993,28478,407.2,2004G_County_Turnout_Age_Gender_Party.pdf
+2004,General,2004G,1,Statewide,Statewide,Age Group 3 (95-49),All,1477986,1146119,77.5,471494,904760,191.9,918477,212870,23.2,88015,28489,32.4,2004G_County_Turnout_Age_Gender_Party.pdf
+2004,General,2004G,1,Statewide,Statewide,Age Group 3 (95-49),Females,187795,218241,116.2,187687,140128,74.7,52,69208,133092.3,56,8905,15901.8,2004G_County_Turnout_Age_Gender_Party.pdf
+2004,General,2004G,1,Statewide,Statewide,Age Group 5 (62.8 over),Females,326466,217554,66.6,217380,144838,66.6,99772,67537,67.7,9314,5179,55.6,2004G_County_Turnout_Age_Gender_Party.pdf
+2004,General,2004G,1,Statewide,Statewide,Age Group 5 (62.8 over),Males,181909,2323,1.3,964,805,83.5,180890,18,0.0,55,1500,2727.3,2004G_County_Turnout_Age_Gender_Party.pdf
+2004,General,2004G,1,Statewide,Statewide,Age Group 5 (62.8 over),All,294924,494165,167.6,98124,262770,267.8,178789,124715,69.8,18011,106680,592.3,2004G_County_Turnout_Age_Gender_Party.pdf
+2004,General,2004G,1,Statewide,Statewide,Total,All,2367032,2142931,90.5,977975,1392520,142.4,1097385,538457,49.1,291672,211954,72.7,2004G_County_Turnout_Age_Gender_Party.pdf

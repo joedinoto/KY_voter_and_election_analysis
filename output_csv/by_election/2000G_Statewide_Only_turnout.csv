@@ -1,0 +1,16 @@
+Year,Election_Type,Election_Code,Page,Geography_Type,Geography_Name,Age_Group,Sex,Total_Reg,Total_Voted,Total_Pct,Dem_Reg,Dem_Voted,Dem_Pct,Rep_Reg,Rep_Voted,Rep_Pct,Other_Reg,Other_Voted,Other_Pct,Source_File
+2000,General,2000G,1,Statewide,Statewide,All Ages,Females,144595,64976,44.9,77424,35185,45.4,51596,24976,48.4,15575,4815,30.9,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,All Ages,Males,131726,53398,40.5,65231,25848,39.6,52468,23160,44.1,14027,4390,31.3,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,All Ages,All,276321,118377,42.8,142655,61033,42.8,104064,48136,46.3,29602,9208,31.1,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,All Ages,Females,305581,120952,39.6,180122,72108,40.0,96915,48836,50.4,28544,8,0.0,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,All Ages,Males,257610,101880,39.5,128161,54144,42.2,101831,47735,46.9,27618,1,0.0,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,All Ages,All,533191,240264,45.1,278283,126252,45.4,198746,96571,48.6,56162,17441,31.1,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,Age Group 3 (35-49),Females,445592,269442,60.5,271928,167663,61.7,143135,88844,62.1,30529,12935,42.4,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,Age Group 3 (35-49),Males,412936,229037,55.5,234282,126691,54.1,147322,88693,60.2,31332,13653,43.6,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,Age Group 3 (35-49),All,858528,508479,59.2,506210,304354,60.1,290457,177537,61.1,61861,26588,43.0,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,Age Group 3 (35-49),Females,256029,176895,69.1,168780,118150,70.0,75726,52760,69.7,11523,5985,51.9,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,Age Group 3 (35-49),Males,241410,165939,68.7,152797,105830,69.3,75315,52176,69.3,13298,7933,59.7,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,Age Group 3 (35-49),All,497439,342294,68.8,321577,223980,69.7,151041,104996,69.5,24821,13318,53.7,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,Age Group 5 (62 & over),Males,232006,162622,70.1,155870,109358,70.2,68537,48600,70.9,7599,4664,61.4,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,Age Group 5 (62 & over),All,538967,358647,66.5,364489,243255,66.7,158381,106208,67.1,16097,9184,57.1,2000G_Statewide_Turnout_Age_Gender_Party.pdf
+2000,General,2000G,1,Statewide,Statewide,Total,All,2704446,1568061,58.0,1613214,958874,59.4,902689,533448,59.1,188543,75739,40.2,2000G_Statewide_Turnout_Age_Gender_Party.pdf
