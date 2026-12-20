@@ -6,6 +6,9 @@ A county-level, legislative-district, and precinct-level analysis of Kentucky vo
 
 * **Live Interactive Map:** [Explore Kentucky County Registration & Election Results](https://joedinoto.github.io/KY_voter_and_election_analysis/)
 
+* **Historical Voter Turnout Explorer (1998–2026):** [Interactive Kentucky County Turnout Map & Time-Series Dashboard](https://github.io) — Click any of Kentucky's 120 counties to compare General vs. Primary turnout, gender gaps, age cohorts, and party participation against statewide averages.
+
+
 ### Election Visuals
 
 **Partisan Registration Shift**
@@ -21,6 +24,8 @@ A county-level, legislative-district, and precinct-level analysis of Kentucky vo
 * **`output_csv/`**: Cleaned master registration datasets, party/age/sex turnout tables, legislative district summaries, Census cross-reference tables, and Woodford County precinct/race CSVs.
 * **`output_png/`**: Exported charts, choropleth maps, scatter plots, and summary tables.
 * **`shapefiles/`**: Cached U.S. Census Cartographic Boundary geometries and Kentucky SBE Voting Tabulation District (`Ky_SBE_VTD_Boundaries_WM`) precinct boundaries projected to **EPSG:3089** (NAD83 / Kentucky Single Zone).
+* **src/**: Modular historical turnout extraction and dashboard pipeline (`scraper.py`, `pdf_parser.py`, `legacy_sbnvrsag_parser.py`, `ocr_parser.py`, `qa_report.py`, `turnout_dashboard.py`, and `export_github_pages_map.py`).
+
 
 ## Data Sources
 
@@ -71,6 +76,17 @@ When the Kentucky State Board of Elections publishes the corresponding **2026 Ge
 * **Elliott County Precinct-Only PDF (ID `34`):** Elliott County's cumulative PDF reported only a single precinct (`226` ballots cast of `696` registered). Complete countywide totals (`1,797` ballots cast across Precincts `A101`–`G101`) were retrieved from `Elliott_2026g_summary.csv` on the [Kentucky State Board of Elections 2026 Results](https://ky.gov) portal (indexed via [Paper Trail Politics](https://papertrailpolitics.com)).
 * **2022 Legislative Redistricting:** Kentucky enacted updated U.S. House, State Senate, and State House district boundaries in January 2022 following the 2020 U.S. Census, marked by vertical reference lines in longitudinal district charts.
 * **LibreOffice Calc UTF-7 Header Encoding:** Editing `.csv` files in LibreOffice Calc on Linux encoded underscores (`_`) as `+AF8-`; downstream scripts normalize column headers automatically.
+
+### 5. Historical Turnout Archive Anomalies (1998–2026)
+
+- **Three Distinct SBE Report Eras:**
+  - **2014–2026 (Modern Layout PDFs):** 100% digital text extraction (`src/pdf_parser.py`) with exact voter-for-voter agreement between 120-county sums and statewide totals.
+  - **2006–2012 (`PROGRAM: SBNVRSAG` Mainframe Reports):** Fixed-width mainframe reports (`src/legacy_sbnvrsag_parser.py`) covering Statewide, Congressional, Senatorial, Legislative, and County blocks.
+  - **1998–2004 (Scanned Dot-Matrix PDFs):** Image-only scans processed via Tesseract OCR (`src/ocr_parser.py`) with mathematical cross-checks (`Total = Dem + Rep + Other`).
+- **Swapped & Mislinked SBE Portal Files:**
+  - For **2007G, 2008G, 2008P, 2010G, and 2010P**, the Statewide and County download links on the SBE archive page are swapped; `src/validator.py` classifies each file by its internal geographic headers rather than its filename.
+  - The **2004G Statewide** link points to a precinct voter registration report (`SBNVRSTR`), and **2006G Statewide** is an unreadable scan; both elections are covered via their complete 120-county books.
+
 
 ## Maps & Visual Outputs
 
