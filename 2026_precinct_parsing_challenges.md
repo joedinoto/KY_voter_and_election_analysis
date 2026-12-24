@@ -1,11 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Created on Wed Dec  9 17:49:52 2026
-
-@author: linuxlaptop
-"""
-
 # Parsing Kentucky 2026 Primary & General Precinct Results: Technical Notes & Data Engineering Challenges
 
 ## Overview
