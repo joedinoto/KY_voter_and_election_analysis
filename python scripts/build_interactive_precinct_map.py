@@ -5,13 +5,12 @@ Created on Wed Dec  9 17:57:33 2026
 
 @author: linuxlaptop
 """
-
 import os
+import branca.colormap as bcm
 import branca.element
 import folium
 import geopandas as gpd
-import matplotlib
-import matplotlib.colors as mcolors
+from shapely.wkt import dumps, loads
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(SCRIPT_DIR)
@@ -24,31 +23,30 @@ COUNTY_PARQUET = os.path.join(
 )
 OUT_HTML = os.path.join(BASE_DIR, "maps", "ky_2026_precinct_explorer.html")
 
-# 1. Load VTD GeoParquet in EPSG:3089, simplify slightly for fast browser rendering, then reproject to WGS84
+# 1. Load VTD GeoParquet in EPSG:3089, simplify, reproject to WGS84, and round coordinates
 vtd = gpd.read_parquet(VTD_PARQUET)
 vtd["geometry"] = vtd["geometry"].simplify(
     tolerance=250, preserve_topology=True
 )
 vtd = vtd.to_crs(epsg=4326)
+vtd["geometry"] = vtd["geometry"].apply(
+    lambda g: loads(dumps(g, rounding_precision=5))
+)
 
 counties = gpd.read_parquet(COUNTY_PARQUET)
 counties["geometry"] = counties["geometry"].simplify(
     tolerance=250, preserve_topology=True
 )
 counties = counties.to_crs(epsg=4326)
+counties["geometry"] = counties["geometry"].apply(
+    lambda g: loads(dumps(g, rounding_precision=5))
+)
 
 # Race-specific precinct availability flags
 vtd["has_sen_g"] = vtd["sen26_g_tot"].fillna(0).gt(0)
 vtd["has_house_g"] = vtd["house26_g_tot"].fillna(0).gt(0)
 vtd["has_sen_p_rep"] = vtd["sen26_p_rep_tot"].fillna(0).gt(0)
 vtd["has_sen_p_dem"] = vtd["sen26_p_dem_tot"].fillna(0).gt(0)
-
-vtd["data_source_g"] = vtd["has_sen_g"].map(
-    {True: "Precinct", False: "No Precinct Data"}
-)
-vtd["data_source_p"] = (vtd["has_sen_p_rep"] | vtd["has_sen_p_dem"]).map(
-    {True: "Precinct", False: "No Precinct Data"}
-)
 
 vtd["PrecinctNa"] = vtd["PrecinctNa"].fillna("").astype(str)
 vtd["PrecinctCo"] = vtd["PrecinctCo"].fillna("").astype(str)
@@ -66,8 +64,6 @@ keep_cols = [
     "has_house_g",
     "has_sen_p_rep",
     "has_sen_p_dem",
-    "data_source_g",
-    "data_source_p",
     "sen26_g_dem",
     "sen26_g_rep",
     "sen26_g_tot",
@@ -88,57 +84,70 @@ keep_cols = [
 ]
 vtd_slim = vtd[keep_cols].copy()
 
-# 2. Register 9-stop high-contrast colorblind-safe tri-color gradients (-85% to +85%)
-for _name, _cols in [
-    (
-        "blue_gold_red_9",
-        [
-            "#0f172a",
-            "#1e3a8a",
-            "#2563eb",
-            "#60a5fa",
-            "#facc15",
-            "#fb923c",
-            "#dc2626",
-            "#991b1b",
-            "#450a0a",
-        ],
-    ),
-    (
-        "purple_gold_orange_9",
-        [
-            "#2e1065",
-            "#5b21b6",
-            "#7c3aed",
-            "#c4b5fd",
-            "#fde047",
-            "#fdba74",
-            "#ea580c",
-            "#9a3412",
-            "#431407",
-        ],
-    ),
-    (
-        "brown_gold_teal_9",
-        [
-            "#451a03",
-            "#92400e",
-            "#d97706",
-            "#fcd34d",
-            "#fef9c3",
-            "#5eead4",
-            "#0d9488",
-            "#115e59",
-            "#042f2e",
-        ],
-    ),
-]:
-  matplotlib.colormaps.register(
-      mcolors.LinearSegmentedColormap.from_list(_name, _cols, N=256),
-      force=True,
-  )
+float_cols = vtd_slim.select_dtypes(include=["float64", "float32"]).columns
+vtd_slim[float_cols] = vtd_slim[float_cols].round(2)
+
 
 # 3. Initialize offline Leaflet canvas (prefer_canvas=False so SVG hatch patterns render cleanly)
+PALETTES = {
+    "blue_gold_red_9": [
+        "#0f172a",
+        "#1e3a8a",
+        "#2563eb",
+        "#60a5fa",
+        "#facc15",
+        "#fb923c",
+        "#dc2626",
+        "#991b1b",
+        "#450a0a",
+    ],
+    "purple_gold_orange_9": [
+        "#2e1065",
+        "#5b21b6",
+        "#7c3aed",
+        "#c4b5fd",
+        "#fde047",
+        "#fdba74",
+        "#ea580c",
+        "#9a3412",
+        "#431407",
+    ],
+    "brown_gold_teal_9": [
+        "#451a03",
+        "#92400e",
+        "#d97706",
+        "#fcd34d",
+        "#fef9c3",
+        "#5eead4",
+        "#0d9488",
+        "#115e59",
+        "#042f2e",
+    ],
+}
+
+layers = [
+    (
+        "2026 General U.S. Senate (Barr - Booker)",
+        "sen26_g_margin",
+        "blue_gold_red_9",
+    ),
+    (
+        "2026 General U.S. House (Rep - Dem)",
+        "house26_g_margin",
+        "blue_gold_red_9",
+    ),
+    (
+        "2026 REP Primary Senate (Barr - Cameron)",
+        "sen26_p_barr_margin",
+        "purple_gold_orange_9",
+    ),
+    (
+        "2026 DEM Primary Senate (Booker - McGrath)",
+        "sen26_p_booker_margin",
+        "brown_gold_teal_9",
+    ),
+]
+
 m = folium.Map(
     location=[37.75, -85.75],
     zoom_start=7,
@@ -149,49 +158,23 @@ m = folium.Map(
     attribution_control=False,
 )
 
-# Use true precinct-only columns so missing precinct data renders in #e2e8f0 + light-red diagonal slash
-layers = [
-    (
-        "2026 General U.S. Senate (Barr - Booker)",
-        "sen26_g_margin",
-        "blue_gold_red_9",
-        True,
-    ),
-    (
-        "2026 General U.S. House (Rep - Dem)",
-        "house26_g_margin",
-        "blue_gold_red_9",
-        False,
-    ),
-    (
-        "2026 REP Primary Senate (Barr - Cameron)",
-        "sen26_p_barr_margin",
-        "purple_gold_orange_9",
-        False,
-    ),
-    (
-        "2026 DEM Primary Senate (Booker - McGrath)",
-        "sen26_p_booker_margin",
-        "brown_gold_teal_9",
-        False,
-    ),
-]
+for layer_name, col, cmap_name in layers:
+  bcm.LinearColormap(
+      colors=PALETTES[cmap_name], vmin=-85, vmax=85, caption=col
+  ).add_to(m)
 
-for layer_name, col, cmap_name, show_default in layers:
-  vtd_slim[[col, "geometry"]].explore(
-      m=m,
-      column=col,
-      name=layer_name,
-      cmap=cmap_name,
-      vmin=-85,
-      vmax=85,
-      overlay=False,
-      tooltip=False,
-      popup=False,
-      missing_kwds={"color": "#e2e8f0", "label": "No Precinct Data"},
-      style_kwds={"color": "#334155", "weight": 0.22, "fillOpacity": 0.90},
-      show=show_default,
-  )
+interaction_layer = folium.GeoJson(
+    vtd_slim,
+    name="Precinct Choropleth",
+    control=False,
+    style_function=lambda _: {
+        "fillColor": "#e2e8f0",
+        "color": "#334155",
+        "weight": 0.22,
+        "fillOpacity": 0.90,
+    },
+)
+interaction_layer.add_to(m)
 
 county_borders = folium.GeoJson(
     counties[["geometry"]],
@@ -208,27 +191,11 @@ county_borders = folium.GeoJson(
 )
 county_borders.add_to(m)
 
-interaction_layer = folium.GeoJson(
-    vtd_slim,
-    name="Precinct Selector",
-    control=False,
-    style_function=lambda _: {
-        "fillColor": "transparent",
-        "color": "transparent",
-        "weight": 0,
-        "fillOpacity": 0,
-    },
-)
-interaction_layer.add_to(m)
-
 folium.LayerControl(collapsed=False).add_to(m)
 
-# 4. Custom UI: Diagonal Hatch SVG, Dynamic Hover Box, Working County Link, Column Guide & 3-Precinct Table
 map_var = m.get_name()
 layer_var = interaction_layer.get_name()
-layer_names_js = (
-    "[" + ", ".join(f'"{name}"' for name, _, _, _ in layers) + "]"
-)
+layer_names_js = "[" + ", ".join(f'"{name}"' for name, _, _ in layers) + "]"
 county_options_html = "\n".join(
     f'<option value="{c.title()}">'
     for c in sorted(vtd_slim["CountyName"].dropna().unique())
@@ -249,16 +216,15 @@ panel_html = f"""
     background: #cbd5e1 !important;
   }}
   #top-nav-pill {{
-    position: fixed;
-    top: 12px;
-    left: 54px;
-    z-index: 1000;
     background: #ffffff;
-    padding: 7px 13px;
+    padding: 7px 12px;
     border-radius: 5px;
     box-shadow: 0 1px 5px rgba(0,0,0,0.35);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
+    width: 265px;
+    box-sizing: border-box;
+    margin-top: 8px;
     pointer-events: auto;
   }}
   #county-zoom-box {{
@@ -452,11 +418,19 @@ panel_html = f"""
   }}
 </style>
 
-<div id="top-nav-pill">
+<div id="top-nav-pill" class="leaflet-control">
   <a id="county-view-link" href="#" style="color:#2563eb; text-decoration:none; margin-right:10px;">&larr; County View (120 Counties)</a>
   <span style="color:#64748b;">|</span>
   <span style="color:#0f172a; margin-left:10px;">Precinct View (3,194 VTDs)</span>
 </div>
+
+<div id="race-radio-box" class="leaflet-control" style="background:#fff; padding:8px 12px; border-radius:5px; box-shadow:0 1px 5px rgba(0,0,0,0.35); width:265px; box-sizing:border-box; margin-bottom:6px; font-size:12.5px;">
+  <label style="display:block; padding:2px 0; cursor:pointer;"><input type="radio" name="ky_race_layer" value="0" checked> 2026 General U.S. Senate (Barr - Booker)</label>
+  <label style="display:block; padding:2px 0; cursor:pointer;"><input type="radio" name="ky_race_layer" value="1"> 2026 General U.S. House (Rep - Dem)</label>
+  <label style="display:block; padding:2px 0; cursor:pointer;"><input type="radio" name="ky_race_layer" value="2"> 2026 REP Primary Senate (Barr - Cameron)</label>
+  <label style="display:block; padding:2px 0; cursor:pointer;"><input type="radio" name="ky_race_layer" value="3"> 2026 DEM Primary Senate (Booker - McGrath)</label>
+</div>
+
 
 <div id="county-zoom-box" class="leaflet-control">
   <label for="county-zoom-input">Zoom to County:</label>
@@ -568,6 +542,11 @@ document.addEventListener("DOMContentLoaded", function() {{
     ? Array.from(legendControl.querySelectorAll("svg"))
     : Array.from(document.querySelectorAll(".leaflet-control svg"));
 
+  const navPill = document.getElementById("top-nav-pill");
+  if (topRightCorner && navPill) {{
+    topRightCorner.appendChild(navPill);
+    L.DomEvent.disableClickPropagation(navPill);
+  }}
   if (topRightCorner && zoomBox) {{
     topRightCorner.appendChild(zoomBox);
     L.DomEvent.disableClickPropagation(zoomBox);
@@ -647,16 +626,100 @@ document.addEventListener("DOMContentLoaded", function() {{
       svgEl.style.display = (idx === activeIdx) ? "block" : "none";
     }});
   }}
+
+  const pinColors = ["#000000", "#059669", "#7c3aed"];
+  let pinnedLayers = [];
+  let hoverLayer = null;
+  const layerById = {{}};
+  const boundsByCounty = {{}};
+
+  const JS_PALETTES = [
+    ["#0f172a","#1e3a8a","#2563eb","#60a5fa","#facc15","#fb923c","#dc2626","#991b1b","#450a0a"],
+    ["#0f172a","#1e3a8a","#2563eb","#60a5fa","#facc15","#fb923c","#dc2626","#991b1b","#450a0a"],
+    ["#2e1065","#5b21b6","#7c3aed","#c4b5fd","#fde047","#fdba74","#ea580c","#9a3412","#431407"],
+    ["#451a03","#92400e","#d97706","#fcd34d","#fef9c3","#5eead4","#0d9488","#115e59","#042f2e"]
+  ];
+
+  function interpHex(c1, c2, t) {{
+    const r1 = parseInt(c1.slice(1,3), 16), g1 = parseInt(c1.slice(3,5), 16), b1 = parseInt(c1.slice(5,7), 16);
+    const r2 = parseInt(c2.slice(1,3), 16), g2 = parseInt(c2.slice(3,5), 16), b2 = parseInt(c2.slice(5,7), 16);
+    const r = Math.round(r1 + (r2 - r1) * t).toString(16).padStart(2, "0");
+    const g = Math.round(g1 + (g2 - g1) * t).toString(16).padStart(2, "0");
+    const b = Math.round(b1 + (b2 - b1) * t).toString(16).padStart(2, "0");
+    return "#" + r + g + b;
+  }}
+
+  function getFillForMargin(val, idx) {{
+    if (val === null || val === undefined || isNaN(val)) return "#e2e8f0";
+    const clamped = Math.max(-85, Math.min(85, Number(val)));
+    const scaled = ((clamped + 85) / 170) * 8;
+    const lo = Math.floor(scaled);
+    const hi = Math.min(8, lo + 1);
+    return interpHex(JS_PALETTES[idx][lo], JS_PALETTES[idx][hi], scaled - lo);
+  }}
+
+  function getLayerVal(p, idx) {{
+    if (idx === 0) return p.has_sen_g ? p.sen26_g_margin : null;
+    if (idx === 1) return p.has_house_g ? p.house26_g_margin : null;
+    if (idx === 2) return p.has_sen_p_rep ? p.sen26_p_barr_margin : null;
+    return p.has_sen_p_dem ? p.sen26_p_booker_margin : null;
+  }}
+
+  function recolorAllPolygons() {{
+    {layer_var}.eachLayer(function(lyr) {{
+      const p = lyr.feature.properties;
+      const pinIdx = pinnedLayers.indexOf(lyr);
+      const fill = getFillForMargin(getLayerVal(p, activeLayerIdx), activeLayerIdx);
+      if (pinIdx !== -1) {{
+        lyr.setStyle({{ fillColor: fill, color: pinColors[pinIdx], weight: 3.5, fillOpacity: 0.90 }});
+      }} else if (lyr === hoverLayer) {{
+        lyr.setStyle({{ fillColor: fill, color: "#0f172a", weight: 2, fillOpacity: 0.95 }});
+      }} else {{
+        lyr.setStyle({{ fillColor: fill, color: "#334155", weight: 0.22, fillOpacity: 0.90 }});
+      }}
+    }});
+    setTimeout(applyDiagonalHatchToMissing, 40);
+  }}
+
+  function switchRaceLayer(idx) {{
+    activeLayerIdx = Number(idx);
+    showOnlyLegend(activeLayerIdx);
+    recolorAllPolygons();
+    {layer_var}.bringToFront();
+    pinnedLayers.forEach(lyr => lyr.bringToFront());
+    const raceTitle = document.getElementById("hc-active-race");
+    if (raceTitle && layerNames[activeLayerIdx]) {{
+      raceTitle.textContent = layerNames[activeLayerIdx];
+    }}
+    updateHoverCard(hoverLayer ? hoverLayer.feature.properties : null);
+  }}
+
+  document.querySelectorAll("input[name='ky_race_layer']").forEach((radio, rIdx) => {{
+    radio.addEventListener("change", function() {{
+      const val = (this.value !== "" && !isNaN(Number(this.value))) ? Number(this.value) : rIdx;
+      switchRaceLayer(val);
+    }});
+  }});
+
+  document.querySelectorAll(".leaflet-control-layers-base input[type='radio']").forEach((radio, rIdx) => {{
+    radio.addEventListener("change", function() {{
+      switchRaceLayer(rIdx);
+    }});
+  }});
+
   showOnlyLegend(0);
-  setTimeout(applyDiagonalHatchToMissing, 120);
+  recolorAllPolygons();
 
   {map_var}.on("baselayerchange", function(e) {{
-    const idx = layerNames.indexOf(e.name);
-    if (idx !== -1) {{
-      activeLayerIdx = idx;
-      showOnlyLegend(idx);
-      document.getElementById("hc-active-race").textContent = e.name;
-    }}
+    const n = e.name || "";
+    let idx = 0;
+    if (n.includes("House")) idx = 1;
+    else if (n.includes("REP Primary")) idx = 2;
+    else if (n.includes("DEM Primary")) idx = 3;
+    activeLayerIdx = idx;
+    showOnlyLegend(idx);
+    recolorAllPolygons();
+    document.getElementById("hc-active-race").textContent = n;
     setTimeout(applyDiagonalHatchToMissing, 80);
     {layer_var}.bringToFront();
     pinnedLayers.forEach(lyr => lyr.bringToFront());
@@ -667,30 +730,7 @@ document.addEventListener("DOMContentLoaded", function() {{
     setTimeout(applyDiagonalHatchToMissing, 50);
   }});
 
-  const pinColors = ["#000000", "#059669", "#7c3aed"];
-  let pinnedLayers = [];
-  let hoverLayer = null;
-  const layerById = {{}};
-  const boundsByCounty = {{}};
 
-  const defaultStyle = {{
-    fillColor: "transparent",
-    color: "transparent",
-    weight: 0,
-    fillOpacity: 0
-  }};
-  const hoverStyle = {{
-    color: "#0f172a",
-    weight: 2,
-    fillOpacity: 0.14
-  }};
-  function getPinnedStyle(slotIdx) {{
-    return {{
-      color: pinColors[slotIdx],
-      weight: 3.5,
-      fillOpacity: 0.08
-    }};
-  }}
 
   function fmtSigned(val) {{
     if (val === null || val === undefined || isNaN(val)) return "&mdash;";
@@ -798,7 +838,7 @@ document.addEventListener("DOMContentLoaded", function() {{
 
   function refreshTable() {{
     pinnedLayers.forEach((lyr, idx) => {{
-      lyr.setStyle(getPinnedStyle(idx));
+      recolorAllPolygons();
       lyr.bringToFront();
     }});
     document.getElementById("precinct-title").textContent =
@@ -821,11 +861,11 @@ document.addEventListener("DOMContentLoaded", function() {{
     const idx = pinnedLayers.indexOf(target);
     if (idx !== -1) {{
       pinnedLayers.splice(idx, 1);
-      target.setStyle(target === hoverLayer ? hoverStyle : defaultStyle);
+      recolorAllPolygons();
     }} else {{
       if (pinnedLayers.length >= 3) {{
         const oldest = pinnedLayers.shift();
-        oldest.setStyle(defaultStyle);
+        recolorAllPolygons();
       }}
       pinnedLayers.push(target);
     }}
@@ -838,14 +878,14 @@ document.addEventListener("DOMContentLoaded", function() {{
       const idx = pinnedLayers.indexOf(target);
       if (idx !== -1) {{
         pinnedLayers.splice(idx, 1);
-        target.setStyle(defaultStyle);
+        recolorAllPolygons();
         refreshTable();
       }}
     }}
   }};
 
   document.getElementById("clear-pins-btn").addEventListener("click", function() {{
-    pinnedLayers.forEach(lyr => lyr.setStyle(defaultStyle));
+    pinnedLayers.forEach(lyr => recolorAllPolygons());
     pinnedLayers = [];
     refreshTable();
   }});
@@ -869,7 +909,7 @@ document.addEventListener("DOMContentLoaded", function() {{
     layer.on("mouseover", function(e) {{
       hoverLayer = e.target;
       if (!pinnedLayers.includes(hoverLayer)) {{
-        hoverLayer.setStyle(hoverStyle);
+        recolorAllPolygons();
         hoverLayer.bringToFront();
         pinnedLayers.forEach(lyr => lyr.bringToFront());
       }}
@@ -879,7 +919,7 @@ document.addEventListener("DOMContentLoaded", function() {{
 
     layer.on("mouseout", function(e) {{
       if (hoverLayer === e.target) hoverLayer = null;
-      if (!pinnedLayers.includes(e.target)) e.target.setStyle(defaultStyle);
+      if (!pinnedLayers.includes(e.target)) recolorAllPolygons();
       updateHoverCard(null);
       refreshTable();
     }});
@@ -904,4 +944,4 @@ document.addEventListener("DOMContentLoaded", function() {{
 m.get_root().html.add_child(branca.element.Element(panel_html))
 os.makedirs(os.path.dirname(OUT_HTML), exist_ok=True)
 m.save(OUT_HTML)
-print(f"Saved upgraded interactive precinct explorer -> {OUT_HTML}")
+print(f"Saved upgraded interactive precinct explorer -> {{OUT_HTML}}")
