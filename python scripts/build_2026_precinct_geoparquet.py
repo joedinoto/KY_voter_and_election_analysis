@@ -58,7 +58,7 @@ sg_rep = sen_g[sen_g["party"] == "REP"].groupby(["County_Upper", "Precinct_Key"]
 sg_tot = sen_g.groupby(["County_Upper", "Precinct_Key"])["total_votes"].sum().rename("sen26_g_tot")
 
 # --- B. 2026 General U.S. House ---
-house_cands_full = r"James COMER|Erin BRINSON|Brett GUTHRIE|Hank LINDSEY|Morgan MCGARVEY|Michael CRAVEN|Thomas MASSIE|Matthew Lehman GRAY|Harold.*ROGERS|Ned PILLERSDORF|Ralph ALVARADO|Zach DEMBO"
+house_cands_full = r"James.*COMER|Erin.*BRINSON|Brett.*GUTHRIE|Hank.*LINDSEY|Morgan.*MCGARVEY|Michael.*CRAVEN|Thomas.*MASSIE|Matthew.*GRAY|Harold.*ROGERS|Ned.*PILLERSDORF|Ralph.*ALVARADO|Zach.*DEMBO"
 house_g = df[
     (df["election"] == "2026_G")
     & (

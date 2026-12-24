@@ -24,7 +24,7 @@ COUNTY_PARQUET = os.path.join(
 )
 OUT_HTML = os.path.join(BASE_DIR, "maps", "ky_2026_precinct_explorer.html")
 
-# 1. Load VTD GeoParquet in EPSG:3089, simplify slightly for snappy browser performance, then reproject to WGS84
+# 1. Load VTD GeoParquet in EPSG:3089, simplify slightly for fast browser rendering, then reproject to WGS84
 vtd = gpd.read_parquet(VTD_PARQUET)
 vtd["geometry"] = vtd["geometry"].simplify(
     tolerance=250, preserve_topology=True
@@ -37,115 +37,162 @@ counties["geometry"] = counties["geometry"].simplify(
 )
 counties = counties.to_crs(epsg=4326)
 
-# Flag whether each polygon uses true precinct data vs. countywide fallback
-vtd["data_source_g"] = vtd["sen26_g_tot"].fillna(0).gt(0).map(
-    {True: "Precinct", False: "County Fallback"}
+# Race-specific precinct availability flags
+vtd["has_sen_g"] = vtd["sen26_g_tot"].fillna(0).gt(0)
+vtd["has_house_g"] = vtd["house26_g_tot"].fillna(0).gt(0)
+vtd["has_sen_p_rep"] = vtd["sen26_p_rep_tot"].fillna(0).gt(0)
+vtd["has_sen_p_dem"] = vtd["sen26_p_dem_tot"].fillna(0).gt(0)
+
+vtd["data_source_g"] = vtd["has_sen_g"].map(
+    {True: "Precinct", False: "No Precinct Data"}
 )
-vtd["data_source_p"] = (
-    (vtd["sen26_p_rep_tot"].fillna(0) + vtd["sen26_p_dem_tot"].fillna(0))
-    .gt(0)
-    .map({True: "Precinct", False: "County Fallback"})
+vtd["data_source_p"] = (vtd["has_sen_p_rep"] | vtd["has_sen_p_dem"]).map(
+    {True: "Precinct", False: "No Precinct Data"}
 )
+
 vtd["PrecinctNa"] = vtd["PrecinctNa"].fillna("").astype(str)
 vtd["PrecinctCo"] = vtd["PrecinctCo"].fillna("").astype(str)
 vtd["CountyName"] = vtd["CountyName"].fillna("").astype(str)
+vtd["CD_Label"] = vtd["CD_Label"].fillna("").astype(str)
 
 keep_cols = [
     "PrecinctID",
     "CountyName",
     "County_Upper",
+    "CD_Label",
     "PrecinctCo",
     "PrecinctNa",
+    "has_sen_g",
+    "has_house_g",
+    "has_sen_p_rep",
+    "has_sen_p_dem",
     "data_source_g",
     "data_source_p",
     "sen26_g_dem",
     "sen26_g_rep",
     "sen26_g_tot",
-    "sen26_g_margin_filled",
+    "sen26_g_margin",
     "house26_g_dem",
     "house26_g_rep",
     "house26_g_tot",
-    "house26_g_margin_filled",
+    "house26_g_margin",
     "sen26_p_barr",
     "sen26_p_cameron",
     "sen26_p_rep_tot",
-    "sen26_p_barr_margin_filled",
+    "sen26_p_barr_margin",
     "sen26_p_booker",
     "sen26_p_mcgrath",
     "sen26_p_dem_tot",
-    "sen26_p_booker_margin_filled",
+    "sen26_p_booker_margin",
     "geometry",
 ]
 vtd_slim = vtd[keep_cols].copy()
 
-# 2. Initialize Leaflet canvas
+# 2. Register 9-stop high-contrast colorblind-safe tri-color gradients (-85% to +85%)
+for _name, _cols in [
+    (
+        "blue_gold_red_9",
+        [
+            "#0f172a",
+            "#1e3a8a",
+            "#2563eb",
+            "#60a5fa",
+            "#facc15",
+            "#fb923c",
+            "#dc2626",
+            "#991b1b",
+            "#450a0a",
+        ],
+    ),
+    (
+        "purple_gold_orange_9",
+        [
+            "#2e1065",
+            "#5b21b6",
+            "#7c3aed",
+            "#c4b5fd",
+            "#fde047",
+            "#fdba74",
+            "#ea580c",
+            "#9a3412",
+            "#431407",
+        ],
+    ),
+    (
+        "brown_gold_teal_9",
+        [
+            "#451a03",
+            "#92400e",
+            "#d97706",
+            "#fcd34d",
+            "#fef9c3",
+            "#5eead4",
+            "#0d9488",
+            "#115e59",
+            "#042f2e",
+        ],
+    ),
+]:
+  matplotlib.colormaps.register(
+      mcolors.LinearSegmentedColormap.from_list(_name, _cols, N=256),
+      force=True,
+  )
+
+# 3. Initialize offline Leaflet canvas (prefer_canvas=False so SVG hatch patterns render cleanly)
 m = folium.Map(
     location=[37.75, -85.75],
     zoom_start=7,
     tiles=None,
     width="100%",
     height="66%",
-    prefer_canvas=True,
+    prefer_canvas=False,
     attribution_control=False,
 )
 
-
-for _name, _cols in [
-    ("blue_gold_red", ["#1e3a8a", "#2563eb", "#facc15", "#dc2626", "#7f1d1d"]),
-    ("purple_gold_orange", ["#4c1d95", "#7c3aed", "#fde047", "#ea580c", "#7c2d12"]),
-    ("brown_gold_teal", ["#78350f", "#d97706", "#fef08a", "#0d9488", "#115e59"]),
-]:
-  matplotlib.colormaps.register(
-      mcolors.LinearSegmentedColormap.from_list(_name, _cols, N=256),
-      force=True,
-  )
-cmap_gen_tricolor = "blue_gold_red"
-cmap_prim_rep = "purple_gold_orange"
-cmap_prim_dem = "brown_gold_teal"
-
+# Use true precinct-only columns so missing precinct data renders in #e2e8f0 + light-red diagonal slash
 layers = [
     (
         "2026 General U.S. Senate (Barr - Booker)",
-        "sen26_g_margin_filled",
-        cmap_gen_tricolor,
+        "sen26_g_margin",
+        "blue_gold_red_9",
         True,
     ),
     (
         "2026 General U.S. House (Rep - Dem)",
-        "house26_g_margin_filled",
-        cmap_gen_tricolor,
+        "house26_g_margin",
+        "blue_gold_red_9",
         False,
     ),
     (
         "2026 REP Primary Senate (Barr - Cameron)",
-        "sen26_p_barr_margin_filled",
-        cmap_prim_rep,
+        "sen26_p_barr_margin",
+        "purple_gold_orange_9",
         False,
     ),
     (
         "2026 DEM Primary Senate (Booker - McGrath)",
-        "sen26_p_booker_margin_filled",
-        cmap_prim_dem,
+        "sen26_p_booker_margin",
+        "brown_gold_teal_9",
         False,
     ),
 ]
 
-for layer_name, col, cmap, show_default in layers:
+for layer_name, col, cmap_name, show_default in layers:
   vtd_slim[[col, "geometry"]].explore(
       m=m,
       column=col,
       name=layer_name,
-      cmap=cmap,
-      vmin=-55,
-      vmax=55,
+      cmap=cmap_name,
+      vmin=-85,
+      vmax=85,
       overlay=False,
       tooltip=False,
       popup=False,
-      style_kwds={"color": "#475569", "weight": 0.25, "fillOpacity": 0.85},
+      missing_kwds={"color": "#e2e8f0", "label": "No Precinct Data"},
+      style_kwds={"color": "#334155", "weight": 0.22, "fillOpacity": 0.90},
       show=show_default,
   )
 
-# Subtle county boundary overlay for geographic orientation
 county_borders = folium.GeoJson(
     counties[["geometry"]],
     name="County Borders",
@@ -154,14 +201,13 @@ county_borders = folium.GeoJson(
     interactive=False,
     style_function=lambda _: {
         "fillColor": "transparent",
-        "color": "#1e293b",
-        "weight": 0.9,
+        "color": "#0f172a",
+        "weight": 0.95,
         "fillOpacity": 0,
     },
 )
 county_borders.add_to(m)
 
-# Transparent precinct interaction layer
 interaction_layer = folium.GeoJson(
     vtd_slim,
     name="Precinct Selector",
@@ -177,7 +223,7 @@ interaction_layer.add_to(m)
 
 folium.LayerControl(collapsed=False).add_to(m)
 
-# 3. Custom UI: County quick-zoom, exclusive legend sync, and 3-precinct comparison table
+# 4. Custom UI: Diagonal Hatch SVG, Dynamic Hover Box, Working County Link, Column Guide & 3-Precinct Table
 map_var = m.get_name()
 layer_var = interaction_layer.get_name()
 layer_names_js = (
@@ -191,7 +237,6 @@ county_options_html = "\n".join(
 
 panel_html = f"""
 <style>
-  .leaflet-container {{ background: #cbd5e1 !important; }}
   html, body {{
     height: 100%;
     margin: 0;
@@ -199,6 +244,22 @@ panel_html = f"""
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: #f8f9fa;
     overflow: hidden;
+  }}
+  .leaflet-container {{
+    background: #cbd5e1 !important;
+  }}
+  #top-nav-pill {{
+    position: fixed;
+    top: 12px;
+    left: 54px;
+    z-index: 1000;
+    background: #ffffff;
+    padding: 7px 13px;
+    border-radius: 5px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.35);
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: auto;
   }}
   #county-zoom-box {{
     background: #ffffff;
@@ -225,6 +286,48 @@ panel_html = f"""
     border-radius: 4px;
     box-sizing: border-box;
   }}
+  #hover-race-card {{
+    background: rgba(255, 255, 255, 0.96);
+    padding: 10px 13px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+    border-left: 4px solid #2563eb;
+    width: 295px;
+    box-sizing: border-box;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    color: #0f172a;
+    pointer-events: none;
+  }}
+  #hover-race-card .hc-title {{
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 3px;
+    color: #0f172a;
+  }}
+  #hover-race-card .hc-race {{
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+  }}
+  #hover-race-card .hc-missing {{
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 12px;
+  }}
+  #hover-race-card .hc-row {{
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2px;
+    font-variant-numeric: tabular-nums;
+  }}
   #precinct-dashboard {{
     height: 34%;
     box-sizing: border-box;
@@ -249,11 +352,12 @@ panel_html = f"""
   #precinct-controls {{
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }}
   #precinct-hint {{
     font-size: 12.5px;
     color: #64748b;
+    margin-right: 4px;
   }}
   .ui-btn {{
     padding: 5px 11px;
@@ -267,6 +371,37 @@ panel_html = f"""
   }}
   .ui-btn:hover {{
     background: #cbd5e1;
+  }}
+  .guide-btn {{
+    background: #dbeafe;
+    color: #1e40af;
+  }}
+  .guide-btn:hover {{
+    background: #bfdbfe;
+  }}
+  #column-guide-drawer {{
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.28s ease-out, padding 0.28s ease-out, margin 0.28s ease-out;
+    background: #f8fafc;
+    border-left: 3px solid #2563eb;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #334155;
+    padding: 0 12px;
+    margin-bottom: 0;
+  }}
+  #column-guide-drawer.open {{
+    max-height: 220px;
+    padding: 9px 12px;
+    margin-bottom: 9px;
+    border: 1px solid #cbd5e1;
+    border-left: 3px solid #2563eb;
+  }}
+  .guide-grid {{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 6px 18px;
   }}
   table.ky-prec-stats {{
     width: 100%;
@@ -317,42 +452,63 @@ panel_html = f"""
   }}
 </style>
 
-
-<div style="position:fixed; top:12px; left:54px; z-index:1000; background:#ffffff; padding:6px 12px; border-radius:5px; box-shadow:0 1px 5px rgba(0,0,0,0.35); font-size:13px; font-weight:600;">
-  <a href="index.html" style="color:#2563eb; text-decoration:none; margin-right:10px;">← County View (120 Counties)</a>
+<div id="top-nav-pill">
+  <a id="county-view-link" href="#" style="color:#2563eb; text-decoration:none; margin-right:10px;">&larr; County View (120 Counties)</a>
   <span style="color:#64748b;">|</span>
   <span style="color:#0f172a; margin-left:10px;">Precinct View (3,194 VTDs)</span>
 </div>
 
 <div id="county-zoom-box" class="leaflet-control">
   <label for="county-zoom-input">Zoom to County:</label>
-  <input id="county-zoom-input" list="ky-county-zoom-list" placeholder="Type county (e.g. Jefferson, Daviess)..." autocomplete="off" />
+  <input id="county-zoom-input" list="ky-county-zoom-list" placeholder="Type county (e.g. Jefferson, Fayette)..." autocomplete="off" />
   <datalist id="ky-county-zoom-list">
     {county_options_html}
   </datalist>
+</div>
+
+<div id="hover-race-card" class="leaflet-control">
+  <div class="hc-title">Hover over a precinct</div>
+  <div id="hc-active-race" class="hc-race">2026 General U.S. Senate (Barr - Booker)</div>
+  <div id="hc-body">
+    <span style="color:#64748b;">Move cursor over any VTD polygon to see exact vote counts and percentages for the selected race.</span>
+  </div>
 </div>
 
 <div id="precinct-dashboard">
   <div id="precinct-header">
     <h2 id="precinct-title">2026 Precinct Comparison Table (0 of 3 Pinned)</h2>
     <div id="precinct-controls">
-      <span id="precinct-hint">Hover any VTD to preview • Click to pin up to 3 precincts</span>
+      <span id="precinct-hint">Hover any VTD to preview &bull; Click to pin up to 3 precincts</span>
+      <button id="toggle-guide-btn" class="ui-btn guide-btn" type="button">Column Guide &#9662;</button>
       <button id="reset-zoom-btn" class="ui-btn" type="button">Reset Statewide Zoom</button>
       <button id="clear-pins-btn" class="ui-btn" type="button">Clear Pinned</button>
     </div>
   </div>
+
+  <div id="column-guide-drawer">
+    <div class="guide-grid">
+      <div><strong>County &amp; Precinct [CD]:</strong> County name, SBE VTD code (e.g. A101), precinct name, and U.S. House district (KY-01 to KY-06).</div>
+      <div><strong>Source (G / P):</strong> Indicates whether 2026 General (G) and 2026 Primary (P) figures come from true precinct splits (<em>Prec</em>) or lack precinct breakdowns (<em>No Data</em>, hatched gray/red).</div>
+      <div><strong>2026 Sen Margin:</strong> Nov 3, 2026 General U.S. Senate margin (<em>Andy Barr R &minus; Charles Booker D</em>) as % of total Senate votes. Gold (&approx;0%) = toss-up.</div>
+      <div><strong>Barr (R) / Booker (D):</strong> Certified precinct vote totals for Andy Barr (R) and Charles Booker (D) in the 2026 General Election.</div>
+      <div><strong>2026 House Margin:</strong> Nov 3, 2026 General U.S. House margin (<em>Rep &minus; Dem</em>) as % of total House votes in that precinct.</div>
+      <div><strong>REP Primary (Barr&minus;Cam):</strong> May 19, 2026 Republican Primary U.S. Senate margin (<em>Andy Barr &minus; Daniel Cameron</em>) and raw vote counts.</div>
+      <div><strong>DEM Primary (Booker&minus;McG):</strong> May 19, 2026 Democratic Primary U.S. Senate margin (<em>Charles Booker &minus; Amy McGrath</em>) and raw vote counts.</div>
+    </div>
+  </div>
+
   <table class="ky-prec-stats">
     <thead>
       <tr>
-        <th>County &amp; Precinct</th>
+        <th>County &amp; Precinct [CD]</th>
         <th>Source (G / P)</th>
         <th>2026 Sen Margin</th>
         <th>Barr (R)</th>
         <th>Booker (D)</th>
         <th>2026 House Margin</th>
-        <th>REP Primary (Barr−Cam)</th>
+        <th>REP Primary (Barr&minus;Cam)</th>
         <th>Barr / Cameron</th>
-        <th>DEM Primary (Booker−McG)</th>
+        <th>DEM Primary (Booker&minus;McG)</th>
         <th>Booker / McGrath</th>
       </tr>
     </thead>
@@ -366,16 +522,43 @@ panel_html = f"""
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {{
-
+  // 1. Build KY SBE attribution URL safely via string concatenation
+  const sbeUrl = "https" + "://" + "elect.ky.gov" + "/results/Pages/default.aspx";
   L.control.attribution({{ position: "bottomright", prefix: false }})
-    .addAttribution('Data: <a href="' + "https://elect.ky.gov/results/Pages/default.aspx" + '" target="_blank" rel="noopener">Kentucky State Board of Elections</a>')
+    .addAttribution('Data: <a href="' + sbeUrl + '" target="_blank" rel="noopener">Kentucky State Board of Elections</a>')
     .addTo({map_var});
+
+  // 2. Build County View link safely so it works both locally (file://) and on GitHub Pages
+  const countyLink = document.getElementById("county-view-link");
+  if (countyLink) {{
+    if (window.location.protocol === "file:") {{
+      countyLink.href = window.location.href.includes("/docs/")
+        ? "index.html"
+        : "ky_interactive_explorer.html";
+    }} else {{
+      countyLink.href = "index.html";
+    }}
+  }}
+
+  // 3. Sliding Column Guide toggle
+  const guideBtn = document.getElementById("toggle-guide-btn");
+  const guideDrawer = document.getElementById("column-guide-drawer");
+  if (guideBtn && guideDrawer) {{
+    guideBtn.addEventListener("click", function() {{
+      const isOpen = guideDrawer.classList.toggle("open");
+      guideBtn.innerHTML = isOpen ? "Column Guide &#9652;" : "Column Guide &#9662;";
+    }});
+  }}
 
   const topRightCorner = document.querySelector(".leaflet-top.leaflet-right");
   const bottomLeftCorner = document.querySelector(".leaflet-bottom.leaflet-left");
+  const bottomRightCorner = document.querySelector(".leaflet-bottom.leaflet-right");
   const zoomBox = document.getElementById("county-zoom-box");
+  const hoverCard = document.getElementById("hover-race-card");
 
   const layerNames = {layer_names_js};
+  let activeLayerIdx = 0;
+
   const legendControl = document.querySelector("#legend.leaflet-control") || document.querySelector(".legend.leaflet-control");
   if (legendControl && bottomLeftCorner) {{
     bottomLeftCorner.appendChild(legendControl);
@@ -391,18 +574,97 @@ document.addEventListener("DOMContentLoaded", function() {{
     L.DomEvent.disableScrollPropagation(zoomBox);
   }}
 
+  if (bottomRightCorner && hoverCard) {{
+    bottomRightCorner.appendChild(hoverCard);
+  }}
+
+  // Move any Folium-generated "No Precinct Data" legend out of bottom-right into bottom-left
+  function relocateMissingLegends() {{
+    if (!bottomRightCorner) return;
+    let keptOne = false;
+    Array.from(bottomRightCorner.children).forEach(el => {{
+      if (el.id === "hover-race-card" || el.classList.contains("leaflet-control-attribution")) return;
+      if (!keptOne && bottomLeftCorner) {{
+        el.style.marginBottom = "4px";
+        bottomLeftCorner.insertBefore(el, bottomLeftCorner.firstChild);
+        keptOne = true;
+      }} else {{
+        el.remove();
+      }}
+    }});
+  }}
+  setTimeout(relocateMissingLegends, 120);
+  {map_var}.on("baselayerchange", function() {{ setTimeout(relocateMissingLegends, 100); }});
+
+  // 4. Inject SVG pattern (#e2e8f0 gray fill + #fca5a5 light-red 45-degree diagonal slash) for missing precinct data
+  const svgNs = "http" + "://www.w3.org/2000/svg";
+  function applyDiagonalHatchToMissing() {{
+    const mapSvgs = document.querySelectorAll(".leaflet-overlay-pane svg");
+    mapSvgs.forEach(svg => {{
+      let defs = svg.querySelector("defs");
+      if (!defs) {{
+        defs = document.createElementNS(svgNs, "defs");
+        svg.insertBefore(defs, svg.firstChild);
+      }}
+      if (!svg.querySelector("#no-precinct-hatch")) {{
+        const pat = document.createElementNS(svgNs, "pattern");
+        pat.setAttribute("id", "no-precinct-hatch");
+        pat.setAttribute("width", "8");
+        pat.setAttribute("height", "8");
+        pat.setAttribute("patternTransform", "rotate(45 0 0)");
+        pat.setAttribute("patternUnits", "userSpaceOnUse");
+
+        const bg = document.createElementNS(svgNs, "rect");
+        bg.setAttribute("width", "8");
+        bg.setAttribute("height", "8");
+        bg.setAttribute("fill", "#e2e8f0");
+
+        const line = document.createElementNS(svgNs, "line");
+        line.setAttribute("x1", "0");
+        line.setAttribute("y1", "0");
+        line.setAttribute("x2", "0");
+        line.setAttribute("y2", "8");
+        line.setAttribute("stroke", "#fca5a5");
+        line.setAttribute("stroke-width", "2.2");
+
+        pat.appendChild(bg);
+        pat.appendChild(line);
+        defs.appendChild(pat);
+      }}
+    }});
+
+    document.querySelectorAll(".leaflet-overlay-pane path").forEach(pathEl => {{
+      const fillVal = (pathEl.getAttribute("fill") || "").toLowerCase();
+      if (fillVal === "#e2e8f0" || fillVal === "rgb(226, 232, 240)") {{
+        pathEl.setAttribute("fill", "url(#no-precinct-hatch)");
+        pathEl.setAttribute("fill-opacity", "0.95");
+      }}
+    }});
+  }}
+
   function showOnlyLegend(activeIdx) {{
     svgLegends.forEach((svgEl, idx) => {{
       svgEl.style.display = (idx === activeIdx) ? "block" : "none";
     }});
   }}
   showOnlyLegend(0);
+  setTimeout(applyDiagonalHatchToMissing, 120);
 
   {map_var}.on("baselayerchange", function(e) {{
     const idx = layerNames.indexOf(e.name);
-    if (idx !== -1) showOnlyLegend(idx);
+    if (idx !== -1) {{
+      activeLayerIdx = idx;
+      showOnlyLegend(idx);
+      document.getElementById("hc-active-race").textContent = e.name;
+    }}
+    setTimeout(applyDiagonalHatchToMissing, 80);
     {layer_var}.bringToFront();
     pinnedLayers.forEach(lyr => lyr.bringToFront());
+    updateHoverCard(hoverLayer ? hoverLayer.feature.properties : null);
+  }});
+
+  {map_var}.on("zoomend moveend", function() {{
+    setTimeout(applyDiagonalHatchToMissing, 50);
   }});
 
   const pinColors = ["#000000", "#059669", "#7c3aed"];
@@ -431,9 +693,69 @@ document.addEventListener("DOMContentLoaded", function() {{
   }}
 
   function fmtSigned(val) {{
-    if (val === null || val === undefined || isNaN(val)) return "—";
+    if (val === null || val === undefined || isNaN(val)) return "&mdash;";
     const num = Number(val).toFixed(2);
     return (Number(val) > 0 ? "+" : "") + num + "%";
+  }}
+
+  function updateHoverCard(p) {{
+    const titleEl = hoverCard.querySelector(".hc-title");
+    const bodyEl = document.getElementById("hc-body");
+    if (!p) {{
+      titleEl.textContent = "Hover over a precinct";
+      bodyEl.innerHTML = `<span style="color:#64748b;">Move cursor over any VTD polygon to see exact vote counts and percentages for the selected race.</span>`;
+      return;
+    }}
+    const cdTag = p.CD_Label ? ` [${{p.CD_Label}}]` : "";
+    titleEl.textContent = p.PrecinctNa
+      ? `${{p.CountyName}} &mdash; ${{p.PrecinctCo}} (${{p.PrecinctNa}})${{cdTag}}`
+      : `${{p.CountyName}} &mdash; ${{p.PrecinctCo}}${{cdTag}}`;
+
+    if (activeLayerIdx === 0) {{
+      if (!p.has_sen_g) {{
+        bodyEl.innerHTML = `<div class="hc-missing">No precinct-level data reported for 2026 General U.S. Senate in ${{p.CountyName}} County.</div>`;
+        return;
+      }}
+      const rep = Number(p.sen26_g_rep || 0);
+      const dem = Number(p.sen26_g_dem || 0);
+      const tot = Number(p.sen26_g_tot || (rep + dem));
+      const repPct = tot > 0 ? (rep / tot * 100).toFixed(1) : "0.0";
+      const demPct = tot > 0 ? (dem / tot * 100).toFixed(1) : "0.0";
+      bodyEl.innerHTML = `<div class="hc-row"><span>Andy Barr (R):</span><strong>${{rep.toLocaleString()}} (${{repPct}}%)</strong></div><div class="hc-row"><span>Charles Booker (D):</span><strong>${{dem.toLocaleString()}} (${{demPct}}%)</strong></div><div class="hc-row" style="border-top:1px solid #e2e8f0; margin-top:4px; padding-top:4px;"><span>Margin (R &minus; D):</span><strong>${{fmtSigned(p.sen26_g_margin)}}</strong></div>`;
+    }} else if (activeLayerIdx === 1) {{
+      if (!p.has_house_g) {{
+        bodyEl.innerHTML = `<div class="hc-missing">No precinct-level data reported for 2026 General U.S. House in ${{p.CountyName}} County.</div>`;
+        return;
+      }}
+      const rep = Number(p.house26_g_rep || 0);
+      const dem = Number(p.house26_g_dem || 0);
+      const tot = Number(p.house26_g_tot || (rep + dem));
+      const repPct = tot > 0 ? (rep / tot * 100).toFixed(1) : "0.0";
+      const demPct = tot > 0 ? (dem / tot * 100).toFixed(1) : "0.0";
+      bodyEl.innerHTML = `<div class="hc-row"><span>U.S. House (R):</span><strong>${{rep.toLocaleString()}} (${{repPct}}%)</strong></div><div class="hc-row"><span>U.S. House (D):</span><strong>${{dem.toLocaleString()}} (${{demPct}}%)</strong></div><div class="hc-row" style="border-top:1px solid #e2e8f0; margin-top:4px; padding-top:4px;"><span>Margin (R &minus; D):</span><strong>${{fmtSigned(p.house26_g_margin)}}</strong></div>`;
+    }} else if (activeLayerIdx === 2) {{
+      if (!p.has_sen_p_rep) {{
+        bodyEl.innerHTML = `<div class="hc-missing">No precinct-level data reported for 2026 REP Primary Senate in ${{p.CountyName}} County.</div>`;
+        return;
+      }}
+      const barr = Number(p.sen26_p_barr || 0);
+      const cam = Number(p.sen26_p_cameron || 0);
+      const tot = Number(p.sen26_p_rep_tot || (barr + cam));
+      const barrPct = tot > 0 ? (barr / tot * 100).toFixed(1) : "0.0";
+      const camPct = tot > 0 ? (cam / tot * 100).toFixed(1) : "0.0";
+      bodyEl.innerHTML = `<div class="hc-row"><span>Andy Barr:</span><strong>${{barr.toLocaleString()}} (${{barrPct}}%)</strong></div><div class="hc-row"><span>Daniel Cameron:</span><strong>${{cam.toLocaleString()}} (${{camPct}}%)</strong></div><div class="hc-row" style="border-top:1px solid #e2e8f0; margin-top:4px; padding-top:4px;"><span>Margin (Barr &minus; Cam):</span><strong>${{fmtSigned(p.sen26_p_barr_margin)}}</strong></div>`;
+    }} else {{
+      if (!p.has_sen_p_dem) {{
+        bodyEl.innerHTML = `<div class="hc-missing">No precinct-level data reported for 2026 DEM Primary Senate in ${{p.CountyName}} County.</div>`;
+        return;
+      }}
+      const booker = Number(p.sen26_p_booker || 0);
+      const mcg = Number(p.sen26_p_mcgrath || 0);
+      const tot = Number(p.sen26_p_dem_tot || (booker + mcg));
+      const bookerPct = tot > 0 ? (booker / tot * 100).toFixed(1) : "0.0";
+      const mcgPct = tot > 0 ? (mcg / tot * 100).toFixed(1) : "0.0";
+      bodyEl.innerHTML = `<div class="hc-row"><span>Charles Booker:</span><strong>${{booker.toLocaleString()}} (${{bookerPct}}%)</strong></div><div class="hc-row"><span>Amy McGrath:</span><strong>${{mcg.toLocaleString()}} (${{mcgPct}}%)</strong></div><div class="hc-row" style="border-top:1px solid #e2e8f0; margin-top:4px; padding-top:4px;"><span>Margin (Booker &minus; McG):</span><strong>${{fmtSigned(p.sen26_p_booker_margin)}}</strong></div>`;
+    }}
   }}
 
   function buildRowHtml(p, slotIdx, isPreview) {{
@@ -442,24 +764,34 @@ document.addEventListener("DOMContentLoaded", function() {{
       : `<span class="pin-badge" style="background:${{pinColors[slotIdx]}};"></span>`;
     const removeBtn = isPreview
       ? ""
-      : `<button class="unpin-btn" onclick="window.unpinPrecinct('${{p.PrecinctID}}')" title="Remove">✕</button>`;
+      : `<button class="unpin-btn" onclick="window.unpinPrecinct('${{p.PrecinctID}}')" title="Remove">&#10005;</button>`;
+    const cdTag = p.CD_Label ? ` [${{p.CD_Label}}]` : "";
     const precLabel = p.PrecinctNa
-      ? `${{p.CountyName}} — ${{p.PrecinctCo}} (${{p.PrecinctNa}})`
-      : `${{p.CountyName}} — ${{p.PrecinctCo}}`;
-    const srcLabel = `${{p.data_source_g === "Precinct" ? "Prec" : "Co"}} / ${{p.data_source_p === "Precinct" ? "Prec" : "Co"}}`;
+      ? `${{p.CountyName}} &mdash; ${{p.PrecinctCo}} (${{p.PrecinctNa}})${{cdTag}}`
+      : `${{p.CountyName}} &mdash; ${{p.PrecinctCo}}${{cdTag}}`;
+    const srcLabel = `${{p.has_sen_g ? "Prec" : "No Data"}} / ${{(p.has_sen_p_rep || p.has_sen_p_dem) ? "Prec" : "No Data"}}`;
+
+    const senRepStr = p.has_sen_g ? Number(p.sen26_g_rep || 0).toLocaleString() : "&mdash;";
+    const senDemStr = p.has_sen_g ? Number(p.sen26_g_dem || 0).toLocaleString() : "&mdash;";
+    const primRepStr = p.has_sen_p_rep
+      ? `${{Number(p.sen26_p_barr || 0).toLocaleString()}} / ${{Number(p.sen26_p_cameron || 0).toLocaleString()}}`
+      : "&mdash;";
+    const primDemStr = p.has_sen_p_dem
+      ? `${{Number(p.sen26_p_booker || 0).toLocaleString()}} / ${{Number(p.sen26_p_mcgrath || 0).toLocaleString()}}`
+      : "&mdash;";
 
     return `
       <tr class="${{isPreview ? "hover-preview" : ""}}">
         <td>${{badge}}<strong>${{precLabel}}</strong>${{removeBtn}}</td>
         <td>${{srcLabel}}</td>
-        <td><strong>${{fmtSigned(p.sen26_g_margin_filled)}}</strong></td>
-        <td>${{p.data_source_g === "Precinct" ? Number(p.sen26_g_rep || 0).toLocaleString() : "— (Co.)"}}</td>
-        <td>${{p.data_source_g === "Precinct" ? Number(p.sen26_g_dem || 0).toLocaleString() : "— (Co.)"}}</td>
-        <td>${{fmtSigned(p.house26_g_margin_filled)}}</td>
-        <td><strong>${{fmtSigned(p.sen26_p_barr_margin_filled)}}</strong></td>
-        <td>${{p.data_source_p === "Precinct" ? `${{Number(p.sen26_p_barr || 0).toLocaleString()}} / ${{Number(p.sen26_p_cameron || 0).toLocaleString()}}` : "— (Co.)"}}</td>
-        <td><strong>${{fmtSigned(p.sen26_p_booker_margin_filled)}}</strong></td>
-        <td>${{p.data_source_p === "Precinct" ? `${{Number(p.sen26_p_booker || 0).toLocaleString()}} / ${{Number(p.sen26_p_mcgrath || 0).toLocaleString()}}` : "— (Co.)"}}</td>
+        <td><strong>${{fmtSigned(p.sen26_g_margin)}}</strong></td>
+        <td>${{senRepStr}}</td>
+        <td>${{senDemStr}}</td>
+        <td>${{fmtSigned(p.house26_g_margin)}}</td>
+        <td><strong>${{fmtSigned(p.sen26_p_barr_margin)}}</strong></td>
+        <td>${{primRepStr}}</td>
+        <td><strong>${{fmtSigned(p.sen26_p_booker_margin)}}</strong></td>
+        <td>${{primDemStr}}</td>
       </tr>
     `;
   }}
@@ -541,12 +873,14 @@ document.addEventListener("DOMContentLoaded", function() {{
         hoverLayer.bringToFront();
         pinnedLayers.forEach(lyr => lyr.bringToFront());
       }}
+      updateHoverCard(hoverLayer.feature.properties);
       refreshTable();
     }});
 
     layer.on("mouseout", function(e) {{
       if (hoverLayer === e.target) hoverLayer = null;
       if (!pinnedLayers.includes(e.target)) e.target.setStyle(defaultStyle);
+      updateHoverCard(null);
       refreshTable();
     }});
 
@@ -570,4 +904,4 @@ document.addEventListener("DOMContentLoaded", function() {{
 m.get_root().html.add_child(branca.element.Element(panel_html))
 os.makedirs(os.path.dirname(OUT_HTML), exist_ok=True)
 m.save(OUT_HTML)
-print(f"Saved interactive precinct explorer -> {OUT_HTML}")
+print(f"Saved upgraded interactive precinct explorer -> {OUT_HTML}")
