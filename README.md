@@ -12,6 +12,8 @@ A county-level, legislative-district, and precinct-level analysis of Kentucky vo
 
 * **Live Interactive Map:** [Explore Kentucky County Registration & Election Results](https://joedinoto.github.io/KY_voter_and_election_analysis/)
 
+* **Precinct-Level analysis of 2026 General and Primary elections** [Click Here](https://joedinoto.github.io/KY_voter_and_election_analysis/ky_2026_precinct_explorer.html)
+
 ### Election Visuals
 
 **Partisan Registration Shift**
