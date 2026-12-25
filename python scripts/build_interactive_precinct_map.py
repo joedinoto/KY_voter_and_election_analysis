@@ -51,7 +51,7 @@ vtd["has_sen_p_dem"] = vtd["sen26_p_dem_tot"].fillna(0).gt(0)
 vtd["PrecinctNa"] = vtd["PrecinctNa"].fillna("").astype(str)
 vtd["PrecinctCo"] = vtd["PrecinctCo"].fillna("").astype(str)
 vtd["CountyName"] = vtd["CountyName"].fillna("").astype(str)
-vtd["CD_Label"] = vtd["CD_Label"].fillna("").astype(str)
+vtd["CD_Label"] = vtd["CD_Label"].fillna("").astype(str) if "CD_Label" in vtd.columns else ""
 
 keep_cols = [
     "PrecinctID",
